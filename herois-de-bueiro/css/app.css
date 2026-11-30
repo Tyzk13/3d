@@ -670,6 +670,11 @@ body[data-sistema="op2"] .bloco-topo h3 { font-size: 1.15rem; }
 .cri-attr > b { font-family: var(--f-hq); font-weight: 400; letter-spacing: .04em; font-size: 1.1rem; }
 .cri-linha { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--linha); padding-top: .3rem; font-size: .86rem; }
 .cri-linha b { color: var(--faixa); text-align: right; }
+.cri-desc { background: var(--concreto); border: 1px solid var(--linha); border-radius: 10px; padding: .7rem .8rem; margin: .4rem 0; }
+.cri-desc small { display: block; opacity: .75; margin: .15rem 0; }
+.cri-desc p { margin: .3rem 0 0; white-space: pre-line; max-height: 14rem; overflow: auto; }
+.cri-bloq { margin: .4rem 0; } .cri-bloq summary { cursor: pointer; opacity: .8; }
+.cri-bloq ul { margin: .4rem 0 0; padding-left: 1.1rem; max-height: 14rem; overflow: auto; font-size: .9em; }
 .cri-resumo { display: grid; gap: .1rem; background: var(--concreto); border: 1px solid var(--linha); border-radius: 10px; padding: .8rem; }
 .pontos-grande { font-weight: 700; margin: 0; color: var(--giz-2); }
 .pontos-grande.ok { color: var(--ok); } .pontos-grande.ruim { color: var(--perigo); }

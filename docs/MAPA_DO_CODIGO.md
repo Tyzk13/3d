@@ -16,6 +16,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linha | Tamanho | Início |
 |---|---|---|---|
+| `herois-de-bueiro/js/sh-compendio.js` | 5 | 133 KB | window.HB.SH_COMP = {"entradas":[{"c":"A |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 1 | 12 KB | !function(e,t){"object"==typeof exports& |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 3 | 10 KB | `)}function Z(){var e=function(){if("und |
 | `herois-de-bueiro/vendor/firebase/firebase-app-compat.js` | 1 | 30 KB | !function(e,t){"object"==typeof exports& |
@@ -27,12 +28,12 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
-| `herois-de-bueiro/css/app.css` | 705 | 60 KB |
+| `herois-de-bueiro/css/app.css` | 710 | 60 KB |
 | `herois-de-bueiro/gerar-index-unico.py` | 69 | 5 KB |
 | `herois-de-bueiro/index.html` | 46 | 2 KB |
 | `herois-de-bueiro/js/app.js` | 726 | 55 KB |
 | `herois-de-bueiro/js/auth.js` | 125 | 7 KB |
-| `herois-de-bueiro/js/criador.js` | 267 | 32 KB |
+| `herois-de-bueiro/js/criador.js` | 293 | 35 KB |
 | `herois-de-bueiro/js/dados.js` | 51 | 2 KB |
 | `herois-de-bueiro/js/ficha.js` | 367 | 33 KB |
 | `herois-de-bueiro/js/firebase-config.js` | 19 | 1 KB |
@@ -40,6 +41,8 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/op2.js` | 373 | 42 KB |
 | `herois-de-bueiro/js/permissoes.js` | 47 | 2 KB |
 | `herois-de-bueiro/js/regras.js` | 239 | 11 KB |
+| `herois-de-bueiro/js/sh-comp-ui.js` | 107 | 9 KB |
+| `herois-de-bueiro/js/sh-compendio.js` | 6 | 138 KB |
 | `herois-de-bueiro/js/sh-ficha.js` | 458 | 56 KB |
 | `herois-de-bueiro/js/sh-regras.js` | 203 | 18 KB |
 | `herois-de-bueiro/js/sistema-hb.js` | 76 | 6 KB |
@@ -47,6 +50,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/store.js` | 139 | 7 KB |
 | `herois-de-bueiro/js/ui.js` | 194 | 12 KB |
 | `herois-de-bueiro/testes/regras-firestore.test.mjs` | 85 | 8 KB |
+| `herois-de-bueiro/tools/compendio-sh/extrair.py` | 77 | 5 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 5 | 23 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-app-compat.js` | 9 | 31 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-auth-compat.js` | 3 | 136 KB |
@@ -122,7 +126,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `videos/stories/tempo.js` | 94 | 10 KB |
 | `vite.config.ts` | 39 | 2 KB |
 
-Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKILL.md`, `.claude/skills/videos-historia/SKILL.md`, `CHANGELOG.md`, `CLAUDE.md`, `CREDITS.md`, `README.md`, `capturas/README.md`, `docs/BRIEFING.md`, `docs/HOSPEDAGEM.md`, `docs/NOVO-MAPA.md`, `docs/PROMPT-NOVO-MAPA.md`, `herois-de-bueiro/FIREBASE.md`, `herois-de-bueiro/README.md`, `herois-de-bueiro/SEGURANCA.md`, `herois-de-bueiro/netlify.toml`, `herois-de-bueiro/testes/README.md`, `package.json`, `server/package-lock.json`, `server/package.json`, `tools/assets.json`, `tsconfig.json`, `videos/README.md`, `videos/package-lock.json`, `videos/package.json`, `videos/requirements.txt`
+Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKILL.md`, `.claude/skills/videos-historia/SKILL.md`, `CHANGELOG.md`, `CLAUDE.md`, `CREDITS.md`, `README.md`, `capturas/README.md`, `docs/BRIEFING.md`, `docs/HOSPEDAGEM.md`, `docs/NOVO-MAPA.md`, `docs/PROMPT-NOVO-MAPA.md`, `herois-de-bueiro/FIREBASE.md`, `herois-de-bueiro/README.md`, `herois-de-bueiro/SEGURANCA.md`, `herois-de-bueiro/netlify.toml`, `herois-de-bueiro/testes/README.md`, `herois-de-bueiro/tools/compendio-sh/README.md`, `package.json`, `server/package-lock.json`, `server/package.json`, `tools/assets.json`, `tsconfig.json`, `videos/README.md`, `videos/package-lock.json`, `videos/package.json`, `videos/requirements.txt`
 
 ## Funções, classes e exports (linha)
 
@@ -136,7 +140,7 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `carregar` 11 · `iniciar` 13 · `entrarGoogle` 48 · `entrarEmail` 60 · `entrarLocal` 66 · `contasLocais` 74 · `sair` 75 · `perfis` 82 · `nome` 97 · `publicarPerfil` 105 · `firestore()` 117
 
 ### `herois-de-bueiro/js/criador.js`
-`pegar` 8 · `por` 9 · `cartoes` 10 · `chips` 12 · `passo` 14 · `ok` 15 · `linha` 16 · `passoIdentidade` 19 · `passosHB` 31 · `bonusTxt` 33 · `escolhas` 34 · `faltaEscolha` 40 · `passosSH` 65 · `soma` 67 · `cri` 68 · `finalizarSH` 112 · `passosOP2` 120 · `nivelPlano` 151 · `telaCriar` 195 · `telaNivel` 209 · `alvo` 222 · `iniciar` 223 · `limparDependentes` 227 · `salvarNovo` 233 · `acoes` 239 · `campo` 259
+`pegar` 8 · `por` 9 · `cartoes` 10 · `chips` 12 · `passo` 14 · `ok` 15 · `linha` 16 · `passoIdentidade` 19 · `passosHB` 31 · `bonusTxt` 33 · `escolhas` 34 · `faltaEscolha` 40 · `passosSH` 65 · `soma` 67 · `cri` 68 · `finalizarSH` 112 · `passosOP2` 120 · `habNivelSH` 152 · `zanNivelSH` 167 · `tem` 169 · `nivelPlano` 175 · `telaCriar` 221 · `telaNivel` 235 · `alvo` 248 · `iniciar` 249 · `limparDependentes` 253 · `salvarNovo` 259 · `acoes` 265 · `campo` 285
 
 ### `herois-de-bueiro/js/dados.js`
 `d` 4 · `rolar` 5 · `soma` 6 · `teste` 9 · `ataque` 20 · `livre` 35
@@ -155,6 +159,9 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 
 ### `herois-de-bueiro/js/regras.js`
 `bonusMaestria` 26 · `perdePara` 73 · `estado()` 140 · `modsDe` 150 · `add` 152 · `ap` 153 · `nivelBruto` 170 · `limitar` 175 · `nivel` 176 · `maestrias` 178 · `pontosGastos` 189 · `derivados` 191 · `situacoes` 210 · `ordemClasse` 229
+
+### `herois-de-bueiro/js/sh-comp-ui.js`
+`C` 4 · `ehRegraKido` 6 · `textoArma` 7 · `itensDe` 26 · `seletor` 31 · `lista` 33 · `pagina` 49 · `botao` 64 · `aplicar` 66 · `norm` 69 · `reqDe` 71 · `faltas` 73 · `per` 76 · `opcoesNivel` 94 · `entradaPorNome` 104
 
 ### `herois-de-bueiro/js/sh-ficha.js`
 `novoPersonagem` 5 · `nomeClasse` 16 · `ehVilao` 17 · `pvAtual` 18 · `manaAtual` 19 · `ataqueZanpakuto` 22 · `ataquesDe` 31 · `penalidade` 43 · `teste` 46 · `testeBase` 51 · `ataque` 68 · `combatente` 74 · `bonusDe` 77 · `hexagono` 99 · `passo` 110 · `selGrau` 111 · `ficha` 113 · `seletorMulti` 210 · `lista` 214 · `abaFicha` 220 · `blocoVizard` 279 · `atr` 297 · `novoVilao` 312 · `aplicarGuia` 316 · `viloes` 326 · `listaViloes` 327 · `paginaViloes` 337 · `fichaVilao` 341 · `num` 343 · `regras` 379 · `t` 380 · `progressao()` 416 · `aoMudarCampo()` 449
@@ -176,6 +183,9 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 
 ### `herois-de-bueiro/testes/regras-firestore.test.mjs`
 `as` 12 · `C` 13 · `t` 15 · `reset` 16
+
+### `herois-de-bueiro/tools/compendio-sh/extrair.py`
+`pag` 3
 
 ### `legacy/igreja-3d-site.html`
 `fit` 82 · `mat` 87 · `box` 88 · `cyl` 89 · `jit` 90 · `tex` 91 · `cl` 92 · `sm` 106 · `glass` 107 · `arch` 111 · `inst` 112 · `updEnv` 118 · `setTime` 132 · `buildIgreja` 139 · `haloT` 141 · `halo` 142 · `flat` 149 · `step` 177 · `pewM` 203 · `lace` 246 · `veil` 248 · `roofG` 280 · `car` 282 · `bench` 290 · `dead` 300 · `aoT` 312 · `mistT` 321 · `buildCampo` 352 · `K` 381 · `sizeT` 384 · `placeT` 385 · `makeToken` 389 · `dropT` 399 · `selT` 400 · `setTarget` 401 · `loadMap` 404 · `onPos` 419 · `onChar` 420 · `save` 421 · `netDb` 422 · `netWs` 429 · `snd` 430 · `open` 431 · `wk` 440 · `setM` 443 · `freeSpot` 444 · `end` 455 · `cutBg` 463 · `push` 464 · `prep` 467 · `spawn` 470 · `addChar` 471 · `resz` 475 · `focusT` 487 · `placeWalkCam` 494 · `togV` 495 · `startWalk` 496 · `setWalk` 500 · `walkStep` 502 · `jmove` 515 · `jend` 517 · `fillAreas` 521 · `xcalc` 522 · `xinfo` 523 · `xrender` 524 · `dl` 532 · `setC` 540 · `haloG` 545 · `dressSite` 546 · `fl2` 547 · `mt` 563 · `loadScript` 568 · `buildGlb` 569 · `importGlb` 590 · `importHdr` 595 · `noHdr` 600

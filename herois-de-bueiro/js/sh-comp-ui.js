@@ -64,5 +64,43 @@
   const botao = (dest, rotulo) => `<button type="button" class="btn pequeno comp-btn" data-act="comp-seletor" data-dest="${dest}">${esc(rotulo)}</button>`;
 
   const aplicar = (h, dest, e) => DESTINOS[dest].add(h, e);
-  HB.SHC = { seletor, pagina, botao, aplicar, CUSTO_CICLO };
+
+  // ---------- Subir de nível: o que o personagem pode pegar ----------
+  const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const GRAD = { aprendiz: 1, iniciado: 3, intermediario: 5, avancado: 7, mestre: 10 };
+  const reqDe = e => { const m = e.t.match(/\[Pr[ée]-?Requisitos?:\s*([^\]]+)\]/i); return m ? m[1].trim() : ''; };
+  // Confere cada parte do requisito ("Intermediário em Hakuda e Aparar Projéteis", "Treinado em Acrobacia e Atletismo", "Nível 5").
+  function faltas(h, e, ctx) {
+    const X = HB.SH, req = reqDe(e); if (!req) return [];
+    const tem = new Set((h.habilidades || []).map(x => norm(x.nome)).concat(ctx.extra || []));
+    const per = nome => X.PERICIAS.find(p => norm(p.nome) === norm(nome));
+    const out = []; let prefixo = '';
+    req.split(/,|\s+e\s+/).map(s => s.trim()).filter(Boolean).forEach(parte => {
+      let p = parte, m = p.match(/^(Treinado|Aprendiz|Iniciado|Intermedi[aá]rio|Avan[cç]ado|Mestre)\s+em\s+(.+)$/i);
+      if (m) prefixo = m[1]; else if (prefixo && per(p)) m = [p, prefixo, p];
+      if ((m = m || null)) {
+        const grau = norm(m[1]), alvo = m[2], cam = X.CAMINHOS.find(c => norm(c.nome) === norm(alvo)), pr = per(alvo);
+        if (cam) { const v = ctx.afin[cam.id] | 0; if (v < GRAD[grau]) out.push(m[1] + ' em ' + cam.nome + ' (você: ' + X.graduacao(v) + ')'); }
+        else if (pr) { const g = ((h.pericias || {})[pr.id] || {}).grau | 0; if (g < (grau === 'mestre' ? 2 : 1)) out.push(m[1] + ' em ' + pr.nome); }
+        return;
+      }
+      prefixo = '';
+      const nv = p.match(/^N[íi]vel\s+(\d+)/i); if (nv) { if (ctx.n < +nv[1]) out.push('Nível ' + nv[1]); return; }
+      if (!tem.has(norm(p))) out.push(p);
+    });
+    return out;
+  }
+  // Habilidades dos Caminhos e aptidões, cada uma com o que falta para pegar.
+  function opcoesNivel(h, ctx) {
+    const X = HB.SH, xs = C().entradas.filter(e => (e.c === 'Zankensoki' && /^Habilidades do/.test(e.s)) || e.c === 'Aptidões');
+    const tem = new Set((h.habilidades || []).map(x => norm(x.nome)));
+    return xs.map(e => {
+      const f = faltas(h, e, ctx), cam = X.CAMINHOS.find(c => e.s === 'Habilidades do ' + c.nome);
+      // Habilidade de Caminho sem requisito escrito ainda pede ao menos Aprendiz nele.
+      if (cam && !(ctx.afin[cam.id] | 0) && !f.some(x => x.includes(' em ' + cam.nome))) f.unshift('Aprendiz em ' + cam.nome);
+      return { e, ja: tem.has(norm(e.n)), falta: f };
+    });
+  }
+  const entradaPorNome = n => C().entradas.find(e => norm(e.n) === norm(n));
+  HB.SHC = { seletor, pagina, botao, aplicar, CUSTO_CICLO, opcoesNivel, entradaPorNome, reqDe };
 })(window.HB);

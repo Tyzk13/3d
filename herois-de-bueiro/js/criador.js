@@ -148,6 +148,30 @@
   const PASSOS = { hb: passosHB, sh: passosSH, op2: passosOP2 };
 
   // ---------- Subir de nível ----------
+  // S&H: lista do livro com o que pode pegar neste nível (requisitos conferidos com a afinidade nova).
+  function habNivelSH(h, t, n) {
+    const X = HB.SH, afin = Object.assign({}, h.afinidades); if (t.caminho) afin[t.caminho] = (afin[t.caminho] | 0) + 1;
+    const ops = HB.SHC.opcoesNivel(h, { afin, n }), grupos = {};
+    ops.forEach(o => { const g = o.e.c === 'Aptidões' ? o.e.s : o.e.s.replace('Habilidades do ', 'Caminho: '); (grupos[g] = grupos[g] || []).push(o); });
+    const cam = t.caminho && X.CAMINHOS.find(c => c.id === t.caminho), ordem = Object.keys(grupos).sort((a, b) => (cam && a.includes(cam.nome) ? -1 : 0) - (cam && b.includes(cam.nome) ? -1 : 0));
+    const livres = ops.filter(o => !o.falta.length && !o.ja).length;
+    const sel = `<select id="nv-hab" data-w="hab" data-re><option value="">Nenhuma por enquanto</option>${ordem.filter(g => grupos[g].some(o => !o.falta.length)).map(g => `<optgroup label="${esc(g)}">${grupos[g].filter(o => !o.falta.length).map(o => `<option value="${esc(o.e.n)}" ${t.hab === o.e.n ? 'selected' : ''}>${esc(o.e.n)}${o.ja ? ' (já tem)' : ''}</option>`).join('')}</optgroup>`).join('')}<option value="__livre" ${t.hab === '__livre' ? 'selected' : ''}>Outra (escrever)</option></select>`;
+    const esc1 = t.hab && t.hab !== '__livre' && ops.find(o => o.e.n === t.hab);
+    const bloq = ops.filter(o => o.falta.length && (!cam || o.e.s.includes(cam.nome) || o.e.c === 'Aptidões'));
+    return `<label class="campo"><span>Habilidade ou aptidão do livro <small>${livres} disponíveis agora</small></span>${sel}</label>
+      ${t.hab === '__livre' ? `<label class="campo"><span>Nome da habilidade</span><input id="nv-hab-livre" data-w="habLivre" value="${esc(t.habLivre || '')}" maxlength="200"></label>` : ''}
+      ${esc1 ? `<div class="cri-desc"><b>${esc(esc1.e.n)}</b>${HB.SHC.reqDe(esc1.e) ? `<small>Requisito: ${esc(HB.SHC.reqDe(esc1.e))}</small>` : ''}<p>${esc(esc1.e.t)}</p></div>` : ''}
+      ${bloq.length ? `<details class="cri-bloq"><summary>Ainda não dá para pegar (${bloq.length})</summary><ul>${bloq.map(o => `<li><b>${esc(o.e.n)}</b>: falta ${esc(o.falta.join(', '))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  // S&H: a Zanpakuto não sobe com o nível; mostra o que falta e os Pontos de Efeito.
+  function zanNivelSH(h, t) {
+    const z = h.zanpakuto || {}, sint = (z.sintonia | 0) + (h.partida === 'esgrimista' ? 1 : 0);
+    const tem = n => (h.habilidades || []).some(x => x.nome === n) || t.hab === n;
+    const pe = 4 + (tem('Shikai Sincronizada') ? 1 : 0);
+    return `<h3>Zanpakuto</h3><div class="cri-resumo">${linha('Sintonia', sint + ' / 10')}${linha('Shikai', sint >= 3 ? 'Sintonia suficiente (3+)' : 'precisa de Sintonia 3')}${linha('PE da Shikai', pe + (tem('Shikai Sincronizada') ? ' (4 + Shikai Sincronizada)' : ''))}${linha('PE da Bankai', '5')}</div>
+      <p class="dica">A espada não evolui pelo nível. A Sintonia sobe quando o mestre recompensa a conversa com o espírito. A Shikai desperta com Sintonia 3, o Jinzen Avançado e o espírito aceitando você. O Funcionamento da Shikai começa com 4 Pontos de Efeito (PE) e o da Bankai com 5. Ganha mais PE com a habilidade Shikai Sincronizada (Intermediário em Zanjutsu), com o Treino de Zanpakuto (+1 PE na etapa 1, com Sintonia 2, e +1 na etapa 3, com Sintonia 5) e escolhendo Defeitos para a espada. Os efeitos ficam na aba Zanpakuto, em "Adicionar do livro".</p>
+      <p class="dica">Shunko também não vem pelo nível: com Intermediário em Hakuda e Iniciado em Kido, gaste 2 Focos de treino num Interlúdio.</p>`;
+  }
   function nivelPlano(h) {
     const sis = HB.Sistemas.de(h), t = st.nivel.t;
     if (sis.id === 'hb') return { titulo: 'Ganhar um nível de experiência', itens: [
@@ -162,13 +186,15 @@
       return { titulo: `Subir para o nível ${n}`, max: n > 20, itens: [
         `<div class="cri-resumo">${linha('Vida', '+' + X.pvPorNivel(n) + (marco ? ' + CON (' + (X.pvPorNivel(n) + X.val(h, 'CON')) + ')' : ''))}${linha('Reiryoku', '+3' + (marco ? ' + ESP (' + (3 + X.val(h, 'ESP')) + ')' : ''))}${linha('Bônus de treino', '+' + X.bonusTreino(n) + (X.bonusTreino(n) > d.bt ? ' (sobe!)' : ''))}${n === 10 ? linha('Limite de atributo', '10') : ''}</div>`,
         `<h3>Ponto de Progressão</h3><p class="dica">+1 de Afinidade num Caminho e uma habilidade ou aptidão.</p>${cartoes(X.CAMINHOS.map(c => ({ id: c.id, nome: c.rotulo, sub: 'Afinidade ' + ((h.afinidades || {})[c.id] | 0) + ' → ' + (((h.afinidades || {})[c.id] | 0) + 1) + ' (' + X.graduacao(((h.afinidades || {})[c.id] | 0) + 1) + ')' })), 'caminho', t.caminho || '')}
-          <label class="campo"><span>Habilidade ou aptidão escolhida (opcional)</span><input id="nv-hab" data-w="hab" value="${esc(t.hab || '')}" maxlength="200" placeholder="Ex.: Golpes Precisos"></label>`,
+          ${habNivelSH(h, t, n)}`,
+        zanNivelSH(h, t),
         aum ? `<h3>Aumento de Atributo: 2 pontos <small>${gastos}/2</small></h3><div class="cri-attrs">${X.ATRIBUTOS.map(a => `<div class="cri-attr"><b>${a.nome} ${X.sinal(X.val(h, a.id))}</b>${passo('attrs.' + a.id, '+' + ((t.attrs || {})[a.id] | 0), a.nome, 0, 2)}</div>`).join('')}</div>` : '',
         mest ? `<h3>Mestre em uma perícia</h3>${treinadas.length ? cartoes(treinadas.map(p => ({ id: p.id, nome: p.nome })), 'mestre', t.mestre || '') : '<p class="dica">Nenhuma perícia treinada para virar mestre.</p>'}` : ''],
         valido: () => !t.caminho ? falta('Escolha o Caminho do Ponto de Progressão.') : aum && gastos !== 2 ? falta('Distribua os 2 pontos de atributo.') : mest && treinadas.length && !t.mestre ? falta('Escolha a perícia de mestre.') : ok('Pronto para aplicar.'),
         aplicar: () => {
           h.nivel = n; h.afinidades = h.afinidades || {}; h.afinidades[t.caminho] = Math.min(10, (h.afinidades[t.caminho] | 0) + 1);
-          if (t.hab) h.habilidades = (h.habilidades || []).concat({ nome: t.hab, desc: 'Nível ' + n });
+          const hab = t.hab === '__livre' ? (t.habLivre || '').trim() : t.hab, ent = t.hab !== '__livre' && hab && HB.SHC.entradaPorNome(hab);
+          if (hab) h.habilidades = (h.habilidades || []).concat({ nome: hab, desc: ent ? ent.t : 'Nível ' + n });
           if (aum) X.TODOS.forEach(a => { h.atributos[a] = X.val(h, a) + ((t.attrs || {})[a] | 0); });
           if (mest && t.mestre) h.pericias[t.mestre] = Object.assign({}, h.pericias[t.mestre], { grau: 2 });
         } };
