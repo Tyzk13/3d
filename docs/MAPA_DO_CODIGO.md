@@ -16,7 +16,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linha | Tamanho | Início |
 |---|---|---|---|
-| `herois-de-bueiro/js/sh-compendio.js` | 5 | 445 KB | window.HB.SH_COMP = {"entradas":[{"c":"Z |
+| `herois-de-bueiro/js/sh-compendio.js` | 5 | 468 KB | window.HB.SH_COMP = {"entradas":[{"c":"Z |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 1 | 12 KB | !function(e,t){"object"==typeof exports& |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 3 | 10 KB | `)}function Z(){var e=function(){if("und |
 | `herois-de-bueiro/vendor/firebase/firebase-app-compat.js` | 1 | 30 KB | !function(e,t){"object"==typeof exports& |
@@ -28,10 +28,10 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
-| `herois-de-bueiro/css/app.css` | 850 | 71 KB |
+| `herois-de-bueiro/css/app.css` | 895 | 75 KB |
 | `herois-de-bueiro/gerar-index-unico.py` | 69 | 5 KB |
-| `herois-de-bueiro/index.html` | 46 | 3 KB |
-| `herois-de-bueiro/js/app.js` | 739 | 57 KB |
+| `herois-de-bueiro/index.html` | 47 | 3 KB |
+| `herois-de-bueiro/js/app.js` | 750 | 58 KB |
 | `herois-de-bueiro/js/auth.js` | 125 | 7 KB |
 | `herois-de-bueiro/js/criador.js` | 317 | 38 KB |
 | `herois-de-bueiro/js/dados.js` | 51 | 2 KB |
@@ -41,8 +41,8 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/op2.js` | 373 | 42 KB |
 | `herois-de-bueiro/js/permissoes.js` | 47 | 2 KB |
 | `herois-de-bueiro/js/regras.js` | 239 | 11 KB |
-| `herois-de-bueiro/js/sh-comp-ui.js` | 143 | 14 KB |
-| `herois-de-bueiro/js/sh-compendio.js` | 6 | 460 KB |
+| `herois-de-bueiro/js/sh-comp-ui.js` | 147 | 14 KB |
+| `herois-de-bueiro/js/sh-compendio.js` | 6 | 483 KB |
 | `herois-de-bueiro/js/sh-ficha.js` | 458 | 56 KB |
 | `herois-de-bueiro/js/sh-regras.js` | 203 | 18 KB |
 | `herois-de-bueiro/js/sistema-hb.js` | 76 | 6 KB |
@@ -50,6 +50,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/store.js` | 139 | 7 KB |
 | `herois-de-bueiro/js/ui.js` | 194 | 12 KB |
 | `herois-de-bueiro/testes/regras-firestore.test.mjs` | 85 | 8 KB |
+| `herois-de-bueiro/tools/compendio-sh/completar.py` | 208 | 15 KB |
 | `herois-de-bueiro/tools/compendio-sh/extrair.py` | 77 | 5 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 5 | 23 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-app-compat.js` | 9 | 31 KB |
@@ -134,7 +135,7 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `mini` 9 · `troca` 19
 
 ### `herois-de-bueiro/js/app.js`
-`raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 548 · `ligar` 576 · `gravarCampo` 628 · `aoMudarRemoto` 643 · `backup` 650 · `entrarNa` 677 · `erroLogin` 682 · `desenharTopo` 696 · `desenharConta` 705 · `carregarNomes` 716 · `depoisDoLogin` 724 · `iniciar` 726
+`raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 559 · `ligar` 587 · `gravarCampo` 639 · `aoMudarRemoto` 654 · `backup` 661 · `entrarNa` 688 · `erroLogin` 693 · `desenharTopo` 707 · `desenharConta` 716 · `carregarNomes` 727 · `depoisDoLogin` 735 · `iniciar` 737
 
 ### `herois-de-bueiro/js/auth.js`
 `carregar` 11 · `iniciar` 13 · `entrarGoogle` 48 · `entrarEmail` 60 · `entrarLocal` 66 · `contasLocais` 74 · `sair` 75 · `perfis` 82 · `nome` 97 · `publicarPerfil` 105 · `firestore()` 117
@@ -161,10 +162,10 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `bonusMaestria` 26 · `perdePara` 73 · `estado()` 140 · `modsDe` 150 · `add` 152 · `ap` 153 · `nivelBruto` 170 · `limitar` 175 · `nivel` 176 · `maestrias` 178 · `pontosGastos` 189 · `derivados` 191 · `situacoes` 210 · `ordemClasse` 229
 
 ### `herois-de-bueiro/js/sh-comp-ui.js`
-`C` 4 · `ehRegraKido` 6 · `textoArma` 7 · `itensDe` 26 · `seletor` 31 · `lista` 33 · `marca` 49 · `paragrafos` 50 · `trecho` 51 · `pagina` 52 · `botao` 92 · `aplicar` 94 · `norm` 97 · `reqDe` 99 · `faltas` 101 · `per` 104 · `opcoesNivel` 122 · `entradaPorNome` 132 · `gradVal` 134 · `chaveDe` 135 · `temHab` 136 · `marcos` 137 · `pacoteChave` 139 · `addEntradas` 140
+`C` 4 · `ehRegraKido` 6 · `textoArma` 7 · `itensDe` 28 · `seletor` 33 · `lista` 35 · `marca` 51 · `paragrafos` 52 · `trecho` 53 · `pagina` 54 · `botao` 96 · `aplicar` 98 · `norm` 101 · `reqDe` 103 · `faltas` 105 · `per` 108 · `opcoesNivel` 126 · `entradaPorNome` 136 · `gradVal` 138 · `chaveDe` 139 · `temHab` 140 · `marcos` 141 · `pacoteChave` 143 · `addEntradas` 144
 
 ### `herois-de-bueiro/js/sh-ficha.js`
-`novoPersonagem` 5 · `nomeClasse` 16 · `ehVilao` 17 · `pvAtual` 18 · `manaAtual` 19 · `ataqueZanpakuto` 22 · `ataquesDe` 31 · `penalidade` 43 · `teste` 46 · `testeBase` 51 · `ataque` 68 · `combatente` 74 · `bonusDe` 77 · `hexagono` 99 · `passo` 110 · `selGrau` 111 · `ficha` 113 · `seletorMulti` 210 · `lista` 214 · `abaFicha` 220 · `blocoVizard` 279 · `atr` 297 · `novoVilao` 312 · `aplicarGuia` 316 · `viloes` 326 · `listaViloes` 327 · `paginaViloes` 337 · `fichaVilao` 341 · `num` 343 · `regras` 379 · `t` 380 · `progressao()` 416 · `aoMudarCampo()` 449
+`novoPersonagem` 5 · `nomeClasse` 16 · `ehVilao` 17 · `pvAtual` 18 · `manaAtual` 19 · `ataqueZanpakuto` 22 · `ataquesDe` 31 · `penalidade` 43 · `teste` 46 · `testeBase` 51 · `ataque` 68 · `combatente` 74 · `bonusDe` 77 · `hexagono` 99 · `passo` 110 · `selGrau` 111 · `ficha` 113 · `seletorMulti` 210 · `lista` 214 · `abaFicha` 220 · `blocoVizard` 276 · `atr` 294 · `novoVilao` 309 · `aplicarGuia` 313 · `viloes` 323 · `listaViloes` 324 · `paginaViloes` 334 · `fichaVilao` 338 · `num` 340 · `regras` 376 · `t` 377 · `progressao()` 416 · `aoMudarCampo()` 449
 
 ### `herois-de-bueiro/js/sh-regras.js`
 `nomeAttr` 8 · `graduacao` 34 · `nomeDivisao` 62 · `bonusTreino` 78 · `pvPorNivel` 81 · `limiteAttr` 82 · `marcosAte` 83 · `aumentosAte` 84 · `mestrias` 85 · `hollowAtiva` 88 · `bonusHollow` 89 · `bonusTestesHollow` 90 · `duracaoHollow` 91 · `valBase` 103 · `val` 104 · `bonusPericia` 105 · `bonusTR` 111 · `derivados` 117 · `d` 142 · `rolarExpr` 143 · `testeD20` 155 · `jogadaAtaque` 161 · `limiteInimigo` 194
@@ -183,6 +184,9 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 
 ### `herois-de-bueiro/testes/regras-firestore.test.mjs`
 `as` 12 · `C` 13 · `t` 15 · `reset` 16
+
+### `herois-de-bueiro/tools/compendio-sh/completar.py`
+`pag` 10 · `limpa` 17 · `titulo` 21 · `secoes` 28 · `pag_raw` 87 · `respaça` 94
 
 ### `herois-de-bueiro/tools/compendio-sh/extrair.py`
 `pag` 3

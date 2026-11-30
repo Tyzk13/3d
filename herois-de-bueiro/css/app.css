@@ -847,3 +847,48 @@ mark { background: color-mix(in srgb, var(--faixa) 45%, transparent); color: inh
 .ficha-topo { border-radius: var(--raio-g); box-shadow: var(--sombra); padding: 1.1rem; }
 .ficha-topo .campo.linha:first-child input { font-size: 1.3rem; font-weight: 800; }
 .foto, .foto.vazia { border-radius: 12px; }
+
+/* Kido: vertentes, ciclos e conjuração */
+:root { --hado: #ff7a59; --bakudo: #7cc4ff; --kaido: #6fdc9a; }
+.kido-painel { display: grid; gap: .7rem; background: var(--concreto); border: 1px solid var(--linha); border-radius: var(--raio-g); padding: .9rem; box-shadow: var(--sombra); }
+.kido-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.kido-stat { display: grid; gap: .15rem; background: var(--asfalto); border: 1px solid var(--linha); border-radius: 12px; padding: .5rem .6rem; }
+.kido-stat small { font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; }
+.kido-stat b { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.kido-stat b i { font-style: normal; font-size: .72rem; color: var(--bakudo); display: block; }
+.kido-stat select { padding: .25rem .4rem; font-weight: 700; }
+.kido-ciclos { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; }
+.kido-ciclos span { text-align: center; font-size: .72rem; border: 1px dashed var(--linha); border-radius: 10px; padding: .3rem .1rem; color: var(--giz-2); }
+.kido-ciclos span b { display: block; font-size: .9rem; }
+.kido-ciclos span.on { border-style: solid; border-color: var(--faixa); color: var(--giz); background: color-mix(in srgb, var(--faixa) 10%, transparent); }
+.kido-recursos { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.kido-passiva { margin: 0; font-size: .82rem; color: var(--giz-2); }
+.kido-filtros { margin-top: .2rem; }
+.kb { display: inline-flex; align-items: center; font-size: .68rem; font-weight: 700; padding: .12rem .5rem; border-radius: 99px; border: 1px solid var(--linha); color: var(--giz-2); white-space: nowrap; }
+.kb-hado { color: #1a0d08; background: var(--hado); border-color: var(--hado); }
+.kb-bakudo { color: #06121f; background: var(--bakudo); border-color: var(--bakudo); }
+.kb-kaido { color: #06150c; background: var(--kaido); border-color: var(--kaido); }
+.kb-trava { color: var(--perigo); border-color: currentColor; }
+.kido-badges { display: flex; flex-wrap: wrap; gap: .25rem; }
+.item.kido { border-left: 4px solid var(--linha); display: grid; gap: .35rem; }
+.item.kido-hado { border-left-color: var(--hado); } .item.kido-bakudo { border-left-color: var(--bakudo); } .item.kido-kaido { border-left-color: var(--kaido); }
+.item.kido.travado { opacity: .65; }
+.kido-topo { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; justify-content: space-between; }
+.kido-nome { font-size: 1.05rem; }
+.kido-meta { margin: 0; font-size: .8rem; color: var(--giz-2); }
+.kido-resol { margin: 0; font-size: .86rem; }
+.kido-det summary { cursor: pointer; font-size: .82rem; font-weight: 700; color: var(--giz-2); }
+.kido-det p { font-size: .86rem; margin: .4rem 0; }
+.kido-graus { margin: .3rem 0; padding-left: 1rem; font-size: .84rem; display: grid; gap: .2rem; }
+.kido-acoes { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.kido-acoes .apagar-item { margin-left: auto; position: static; }
+.kido-jan { display: grid; gap: .6rem; }
+.kido-mods { border: 1px solid var(--linha); border-radius: 12px; padding: .5rem .7rem; display: grid; gap: .35rem; }
+.kido-mods legend { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--giz-2); padding: 0 .3rem; }
+.kido-mods span { font-size: .84rem; }
+.kido-total { display: flex; gap: .8rem; flex-wrap: wrap; background: var(--asfalto); border-radius: 10px; padding: .5rem .7rem; font-size: .88rem; }
+.kido-vt { display: flex; gap: .6rem; align-items: baseline; border-left: 4px solid; padding-left: .6rem; }
+.kido-vt.kido-hado { border-color: var(--hado); } .kido-vt.kido-bakudo { border-color: var(--bakudo); } .kido-vt.kido-kaido { border-color: var(--kaido); }
+.kido-ciclo-tit { text-align: left; margin: .9rem 0 .4rem; }
+.comp-ent summary .kido-badges { display: inline-flex; margin-left: .5rem; vertical-align: middle; }
+@media (max-width: 560px) { .kido-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kido-ciclos span { font-size: .64rem; } }

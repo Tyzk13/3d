@@ -51,7 +51,7 @@
   const naoAchou = (t, volta) => `<section class="pagina"><div class="vazio-grande"><p>${esc(t)}</p><a class="btn" href="${volta}">Voltar</a></div></section>`;
 
   // Fichas de outras pessoas: dá para ver, trocar de aba e rolar; não dá para mudar.
-  const LIVRES = ['aba', 'vista', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'comp-ir', 'sh-multi', 'ajuste', 'ajuste-fixo'];
+  const LIVRES = ['aba', 'vista', 'kido-filtro', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'comp-ir', 'sh-multi', 'ajuste', 'ajuste-fixo'];
   function travarLeitura() {
     raiz().querySelectorAll('.leitura').forEach(box => box.querySelectorAll('input,select,textarea,button').forEach(el => {
       if (el.closest('.rolar-livre') || LIVRES.includes(el.dataset.act)) return;
@@ -531,6 +531,17 @@
         kidos: { nome: '', custo: 1, desc: '' }, habilidades: { nome: '', desc: '' }, inventario: { nome: '', qtd: 1 }, poderes: { nome: '', custo: 0, desc: '' } }[k] || {};
       x.o[k] = (x.o[k] || []).concat(novo); S.salvar(x.col, x.o); render();
     },
+    'kido-conjurar'(el) {
+      const x = docDe(el); if (!x || el.closest('.leitura')) return;
+      HB.SHK.janela(x.o, +el.dataset.i, rs => { S.salvar(x.col, x.o, 0); render(); rs.forEach(r => UI.resultado(r, campanhaDaFicha(x.o))); });
+    },
+    'kido-versatil'(el) { const x = docDe(el); if (!x || el.closest('.leitura')) return; const k = x.o.kidos[+el.dataset.i]; if (!k) return;
+      if (!k.versatil && x.o.kidos.filter(y => y.versatil).length >= 4) return UI.aviso('Conhecimento Versátil guarda até 4 kidos.', 'info');
+      k.versatil = !k.versatil; S.salvar(x.col, x.o); render(); },
+    'kido-recurso'(el) { const x = docDe(el); if (!x || el.closest('.leitura')) return; const h = x.o, s = HB.SHK.stats(h);
+      if (h.kidoRecursoUsado) return; h.mana = Math.min(s.d.manaMax, F.manaAtual(h, s.d) + s.recurso); h.kidoRecursoUsado = true; S.salvar(x.col, h); render(); UI.aviso(`Recurso de Emergência: +${s.recurso} PR.`, 'info'); },
+    'kido-descanso'(el) { const x = docDe(el); if (!x || el.closest('.leitura')) return; x.o.kidoRecursoUsado = false; x.o.kidoAcelUsados = 0; S.salvar(x.col, x.o); render(); UI.aviso('Descanso longo: Recurso de Emergência e Conjuração Acelerada de volta.', 'info'); },
+    'kido-filtro'(el) { estado.kidoFiltro = el.dataset.v; render(); },
     'sh-usar-kido'(el) {
       const x = docDe(el), h = x.o, k = (h.kidos || [])[+el.dataset.i]; if (!k) return;
       const d = SI.de(h).derivados(h), m = F.manaAtual(h, d), custo = k.custo | 0;

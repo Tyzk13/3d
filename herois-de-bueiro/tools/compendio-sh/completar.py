@@ -152,3 +152,56 @@ from collections import Counter
 print('entradas', len(dados['entradas']), Counter(e['c'] for e in dados['entradas']))
 print('livro', [(c['cap'], len(c['s'])) for c in livro], 'chars', sum(len(s['t']) for c in livro for s in c['s']))
 for e in marcos: print('  marco', e['cam'], e['g'], e['n'], '|', e['t'][:90])
+
+# 5) Kidos organizados (classificação, ciclo, ações, componentes, resolução, dano/cura, graus de resultado).
+# Ações: o PDF desenha ícones (a lâmina da Zangetsu); contados com pymupdf nas p. 87–93 (ver README).
+ACOES = {'Shou': '2', 'Byakurai': '2', 'Tsuzuri Raiden': '2', 'Fushibi': '1', 'Shakkahou': '1 a 3', 'Oukasen': '2', 'Soukatsui': '2',
+         'Haien': '3', 'Tenran': '2', 'Raikouhou': '3', 'Souren Soukatsui': '2', 'Zangerin': '2', 'Sai': '2', 'Hainawa': '2', 'Seki': 'Reação',
+         'Geki': '2', 'Sekienton': '2', 'Kyokkou': '1 a 3', 'Shitotsu Sansen': '2', 'Tsuriboshi': 'Reação', 'Enkousen': 'Reação',
+         'Kakushitsuijaku': '3', 'Rikujoukourou': '2', 'Hyapporankan': '2', 'Cicatrização': '1 a 3', 'Restauração': '1 a 3',
+         'Purificar': '2', 'Remendar': '2', 'Sigilo de Salvamento': '2', 'Zona Virente': '2'}
+CUSTO = {1: 2, 2: 5, 3: 8, 4: 10, 5: 12}
+GRAUS = r'(Acerto Crítico|Acerto Comum|Erro|Sucesso Crítico|Sucesso Comum|Falha Crítica|Falha)\s'
+cap_k = next(c for c in livro if c['cap'] == 'Kido')
+kidos, tipo = [], 'Hado'
+for s in cap_k['s']:
+    if s['n'] in ('Bakudo',): tipo = 'Bakudo'; continue
+    m = re.match(r'#(\d+)\s+(.+?)\s+·\s+(\d)º ciclo$', s['n']) or re.match(r'()(.+?)\s+(\d)°\s+Ciclo$', s['n'])
+    if not m: continue
+    num, nome, ciclo = m.group(1), m.group(2).strip(), int(m.group(3))
+    if not num: tipo = 'Kaido'
+    pars = s['t'].split('\n'); cab = pars[0]
+    comp = re.match(r'Conjuração\s+(?:a\s+)?(Reação,?\s*)?([a-zà-ú ,]+?)\s+(?=Alcance|Alvo|Área|Duração|Você)', cab)
+    compt = comp.group(2) if comp else ''
+    campo = lambda rot: (re.search(rot + r'\s+(.+?)\s+(?=Alcance|Alvo|Área|Duração|Você|Ao |Durante)', cab) or [None, ''])[1]
+    dur = re.search(r'Duração\s+(Imediata|\d+\s+(?:Rodadas?|Minutos?|Horas?)|Sustentad\w+(?:\s*\([^)]*\))?)', cab)
+    desc = re.split(r'Duração\s+(?:Imediata|\d+\s+(?:Rodadas?|Minutos?|Horas?)|Sustentad\w+(?:\s*\([^)]*\))?)\s+', cab, maxsplit=1)
+    corpo = '\n'.join([desc[1] if len(desc) > 1 else cab] + pars[1:])
+    graus = []
+    G2 = r'(?:Acerto Crítico|Acerto Comum|Erro|Sucesso Crítico|Sucesso Comum|Falha Crítica|Falha)\s'
+    for g in re.finditer(GRAUS + r'(.+?)(?=\s' + G2 + r'|\n|$)', corpo):
+        graus.append({'r': g.group(1), 't': g.group(2).strip()})
+    texto_sem_graus = re.split(r'\s' + GRAUS, ' ' + corpo, maxsplit=1)[0].strip()
+    resol = 'ataque' if re.search(r'jogada de ataque espiritual', corpo) else None
+    trm = re.search(r'(?:TR|Teste de Resistência) de (Fortitude|Reflexos|Vontade)', corpo)
+    if not resol and trm: resol = 'tr'
+    dano = re.search(r'((?:\d+d\d+(?:\s*\+\s*\d+)?/?)+) de dano (?:de )?([a-zà-ú]+)', corpo)
+    cura = re.findall(r'recupera (\d+d\d+(?:\s*\+\s*\d+)?) pontos de vida', corpo)
+    elev = re.search(r'Efeito de Elevação:?\s*(.+?)(?:\n|$)', corpo)
+    var = ACOES.get(nome, '') == '1 a 3'
+    porAcao = []
+    if var and not (dano and '/' in dano.group(1)):  # efeito por 1, 2 ou 3 ações: as três últimas frases
+        fr = [x.strip() for x in re.split(r'(?<=\.)\s+(?=[A-Z])', '\n'.join(p for p in pars[1:] if not p.startswith('Efeito'))) if x.strip()]
+        if len(fr) >= 3: porAcao = fr[-3:]
+        for f in porAcao: texto_sem_graus = texto_sem_graus.replace(f, '').strip()
+    kidos.append({'id': (tipo[0] + num) if num else 'K' + re.sub(r'\W', '', nome)[:6].lower(), 'num': int(num) if num else None, 'n': nome, 'tipo': tipo, 'ciclo': ciclo,
+        'custo': CUSTO[ciclo], 'acoes': ACOES.get(nome, ''), 'comp': ''.join(x for x, w in (('M', 'material'), ('S', 'somático'), ('V', 'verbal')) if w in compt),
+        'alcance': campo('Alcance'), 'alvo': campo('Alvo'), 'area': campo('Área'), 'dur': dur.group(1) if dur else '',
+        'resol': resol, 'tr': trm.group(1) if trm else '', 'dano': dano.group(1).replace(' ', '').split('/') if dano else [], 'tipoDano': dano.group(2) if dano else '',
+        'cura': [c.replace(' ', '') for c in cura], 'porAcao': porAcao, 'graus': graus, 'elev': elev.group(1).strip() if elev else '',
+        'texto': texto_sem_graus, 'p': s['p']})
+dados['kidos'] = kidos
+cab = src[:src.index('window.HB.SH_COMP')]
+open(ARQ, 'w', encoding='utf-8').write(cab + 'window.HB.SH_COMP = ' + json.dumps(dados, ensure_ascii=False, separators=(',', ':')) + ';\n')
+print('kidos', len(kidos))
+for k in kidos: print(f"  {k['tipo']:6} {k['num'] or '':>3} {k['n']:18} c{k['ciclo']} {k['acoes']:6} {k['comp']:3} alc={k['alcance'][:14]:14} alvo={(k['alvo'] or k['area'])[:20]:20} dur={k['dur']:10} {k['resol'] or '-':6} {k['tr']:9} dano={k['dano']} {k['tipoDano']} cura={k['cura']} graus={len(k['graus'])} pa={len(k['porAcao'])} elev={bool(k['elev'])}")

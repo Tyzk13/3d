@@ -20,3 +20,12 @@ Ele refaz as habilidades dos Caminhos e os treinos (títulos com ★, "—" e "C
 monta a habilidade chave e os Marcos de Progresso de cada Caminho (campos `cam`, `g`, `chave`)
 e grava `livro`: os 12 capítulos, seção por seção, para o leitor do Compêndio.
 Rode sempre sobre o arquivo gerado pelo passo 3 (ele substitui as categorias Zankensoki e Treinamentos).
+
+## Kidos organizados
+
+`completar.py` também grava `kidos`: os 30 kidos com vertente (Hado, Bakudo, Kaido), número, ciclo,
+custo, ações, componentes (M/S/V), alcance, alvo/área, duração, resolução (ataque espiritual ou TR),
+dano/cura (por número de ações quando varia), resultados por grau e efeito de elevação.
+O custo em ações vem de ícones no PDF: `python3 -I acoes_kido.py LIVRO.pdf` conta os ícones ao lado
+de cada "Conjuração" (p. 87–93); o resultado está fixado na tabela `ACOES` de `completar.py`.
+A aba Kidos da ficha e a conjuração ficam em `js/sh-kido.js`.

@@ -264,10 +264,7 @@
         <label class="campo"><span>Bankai</span><textarea id="z-bankai" rows="5" data-f="zanpakuto.bankai">${esc(z.bankai || '')}</textarea></label>`;
     }
     if (aba === 'progressao') return HB.progressaoHTML(h, HB.Sistemas.de(h), d);
-    if (aba === 'kidos') return HB.SHC.botao('kidos', 'Adicionar kido do livro') + lista(h, 'kidos', 'Novo kido', (k, i) => `<div class="item-topo"><input id="k-n-${i}" class="item-nome" data-f="kidos.${i}.nome" value="${esc(k.nome || '')}" placeholder="Hado nº 4: Byakurai">
-        <label class="campo mini"><span>Reiryoku</span><input id="k-c-${i}" type="number" data-f="kidos.${i}.custo" value="${k.custo | 0}"></label><button class="btn pequeno" data-act="sh-usar-kido" data-i="${i}">Usar</button></div>
-      <textarea id="k-d-${i}" rows="2" data-f="kidos.${i}.desc" placeholder="Ações, alcance, efeito, dano, TR…">${esc(k.desc || '')}</textarea>`,
-      `Kido são as artes espirituais: Hado (ataque), Bakudo (contenção) e Kaido (cura). Ataques espirituais usam 1d20 + ${d.kidoAttr} + treino. CD de Kido ${d.cdKido}. Usar desconta o Reiryoku.`);
+    if (aba === 'kidos') return HB.SHK.aba(h, estado);
     if (aba === 'habilidades') return HB.SHC.botao('habilidades', 'Adicionar do livro (habilidades, aptidões, treinos)') + lista(h, 'habilidades', 'Nova habilidade ou aptidão', (x, i) => `<div class="item-topo"><input id="hb-n-${i}" class="item-nome" data-f="habilidades.${i}.nome" value="${esc(x.nome || '')}" placeholder="Habilidade Chave do Zanjutsu"></div>
       <textarea id="hb-d-${i}" rows="2" data-f="habilidades.${i}.desc">${esc(x.desc || '')}</textarea>`, 'Habilidades de Caminho, Marcos de Progresso e Aptidões.');
     if (aba === 'inventario') return HB.SHC.botao('inventario', 'Adicionar item ou arma do livro') + `<label class="campo mini"><span>Kan</span><input id="s-kan" type="number" data-f="kan" value="${h.kan | 0}"></label>` + lista(h, 'inventario', 'Novo item', (x, i) => `<div class="item-topo"><input id="iv-n-${i}" class="item-nome" data-f="inventario.${i}.nome" value="${esc(x.nome || '')}" placeholder="Item">
@@ -394,6 +391,9 @@
       <article class="bloco"><h2>Clãs</h2><p>Opções que podem substituir a divisão ou somar a ela, com aval do Narrador; somando, escolhe-se só uma lista de perícias e de atributos. Nesta versão do livro só têm descrição:</p>
         <ul class="elementos">${Object.values(X.CLAS).map(c => `<li style="--el:var(--faixa)"><b>${esc(c.nome)}</b>: ${esc(c.texto)}</li>`).join('')}</ul></article>
       <article class="bloco largo"><h2>Glossário</h2><p class="sub">Termos do Bleach que o livro mantém em japonês.</p><dl class="glossario">${X.GLOSSARIO.map(([t, s]) => `<div><dt>${esc(t)}</dt><dd>${esc(s)}</dd></div>`).join('')}</dl></article>
+      <article class="bloco largo"><h2>Kido</h2><p>Três vertentes: <b>Hado</b> (destruição, ataques diretos), <b>Bakudo</b> (restrição: contenção, suporte e defesa) e <b>Kaido</b> (cura e restauração). Os kidos vão de #1 a #99 e se dividem em <b>Ciclos</b>: o ciclo define o custo em Reiryoku e o Bônus de Treinamento necessário. <b>Elevar</b>: com acesso a um ciclo superior, conjure o kido nele pagando o custo desse ciclo para ampliar o efeito. Componentes: <b>M</b> material (exige mão livre), <b>S</b> somático (gesto; não dá restrito), <b>V</b> verbal (precisa falar). Atributo de conjuração: INT, SAB ou ESP, escolhido ao aprender o primeiro kido; ataque espiritual = 1d20 + atributo + treino; CD de conjuração = 10 + atributo + treino.</p>
+        <div class="tabela-rolagem">${HB.SHK.tabelaRegras()}</div>
+        <p class="dica">Habilidades do Caminho do Kido que mudam a conjuração (Precisa, Intensa, Distante, Cuidadosa, Acelerada, Encantação Dupla, Disparo Dividido) aparecem na hora de conjurar pela ficha. Lista completa no <a href="#compendio">Compêndio</a> (categoria Kidos).</p></article>
       <article class="bloco"><h2>Caminhos</h2><p>${X.CAMINHOS.map(c => c.rotulo).join(', ')}. Afinidade 1–2 Aprendiz, 3–4 Iniciado, 5–6 Intermediário, 7–9 Avançado, 10 Mestre. Cada Graduação nova dá um Marco de Progresso, se você tiver a Habilidade Chave do Caminho.</p></article>
       </div></section>`;
   }

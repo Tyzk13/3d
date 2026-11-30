@@ -10,7 +10,9 @@
   const DESTINOS = {
     habilidades: { titulo: 'Habilidades, aptidões e treinos', filtro: e => ['Zankensoki', 'Aptidões', 'Treinamentos'].includes(e.c),
       add: (h, e) => (h.habilidades = (h.habilidades || []).concat({ nome: e.n, desc: e.t })) },
-    kidos: { titulo: 'Kidos', filtro: e => e.c === 'Kidos' && !ehRegraKido(e),
+    kidos: { titulo: 'Kidos', filtro: () => false, catalogo: () => HB.SHK.CAT().map(HB.SHK.comoEntrada),
+      add: (h, e) => { h.kidos = (h.kidos || []).concat(HB.SHK.novoConhecido(e.kido)); } },
+    kidosAntigo: { titulo: 'Kidos', filtro: e => e.c === 'Kidos' && !ehRegraKido(e),
       add: (h, e) => { const m = e.t.match(/(\d)\s*°\s*CICLO/); h.kidos = (h.kidos || []).concat({ nome: e.n.replace(/^#(\d+)\s+/, (x, n) => (e.s === 'Bakudo' ? 'Bakudo' : 'Hado') + ' nº ' + n + ': '), custo: m ? CUSTO_CICLO[m[1]] || 0 : 0, desc: e.t }); } },
     inventario: { titulo: 'Itens e armas', filtro: e => e.c === 'Itens', armas: true,
       add: (h, e) => (h.inventario = (h.inventario || []).concat({ nome: e.n, qtd: 1, desc: e.arma ? textoArma(e.arma) : e.t })) },
@@ -24,7 +26,7 @@
   };
 
   function itensDe(dest) {
-    const d = DESTINOS[dest], xs = C().entradas.filter(d.filtro);
+    const d = DESTINOS[dest], xs = d.catalogo ? d.catalogo() : C().entradas.filter(d.filtro);
     return d.armas ? xs.concat(C().armas.map(a => ({ c: 'Armas', s: a.cat, n: a.n, t: textoArma(a), arma: a }))) : xs;
   }
   // Janela de busca; ao escolher, chama pronto(entrada).
@@ -78,6 +80,8 @@
       const armas = C().armas;
       corpo = `<header class="comp-cab"><h2>Armas</h2></header><div class="tabela-rolagem"><table class="tabela-regra"><thead><tr><th>Arma</th><th>Dano</th><th>Crítico</th><th>Traços</th><th>Mãos</th><th>Preço</th></tr></thead><tbody>
         ${armas.map(a => `<tr><td><b>${esc(a.n)}</b><br><small>${esc(a.cat)}</small></td><td>${esc(a.dano)} ${esc(a.tipo.toLowerCase())}</td><td>${a.crit}${a.crit < 20 ? '–20' : ''}</td><td>${esc(a.tracos)}</td><td>${a.maos}</td><td>${esc(a.preco)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else if (f === 'Kidos' && HB.SHK) {
+      corpo = `<header class="comp-cab"><h2>Kidos</h2><p class="sub">Classificados por vertente e ciclo. O ciclo define o custo em PR e o treino necessário; dá para Elevar a um ciclo acima pagando o custo dele.</p></header>${HB.SHK.listaCompendio()}`;
     } else {
       const xs = C().entradas.filter(e => e.c === f), grupos = {};
       xs.forEach(e => { const k = e.s || f; (grupos[k] = grupos[k] || []).push(e); });
