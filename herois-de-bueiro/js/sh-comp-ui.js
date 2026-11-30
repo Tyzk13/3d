@@ -45,21 +45,49 @@
     });
   }
 
-  // Página de consulta (#compendio).
+  // Página de consulta (#compendio): o livro inteiro por capítulo, as entradas por categoria e a busca.
+  const marca = (txt, q) => { const e = esc(txt); if (!q) return e; const k = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return e.replace(new RegExp(k, 'gi'), m => '<mark>' + m + '</mark>'); };
+  const paragrafos = (t, q) => t.split('\n').map(x => `<p${x.startsWith('•') ? ' class="bul"' : ''}>${marca(x.replace(/^•\s*/, ''), q)}</p>`).join('');
+  const trecho = (t, q) => { const i = t.toLowerCase().indexOf(q); const a = Math.max(0, i - 90); return (a ? '…' : '') + t.slice(a, i + q.length + 160) + '…'; };
   function pagina(estado) {
-    const cats = ['Todas'].concat([...new Set(C().entradas.map(e => e.c))], ['Armas']);
-    const f = cats.includes(estado.filtro) ? estado.filtro : 'Todas', busca = (estado.busca || '').toLowerCase();
-    const xs = C().entradas.filter(e => (f === 'Todas' || e.c === f) && (!busca || (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(busca)));
-    const armas = (f === 'Todas' || f === 'Armas') ? C().armas.filter(a => !busca || (a.n + ' ' + a.tracos).toLowerCase().includes(busca)) : [];
-    const grupos = {}; xs.forEach(e => { const k = e.c + (e.s ? ' · ' + e.s : ''); (grupos[k] = grupos[k] || []).push(e); });
-    return `<section class="pagina compendio"><div class="pagina-topo"><div><h1 class="titulo-hq">Compêndio</h1><p class="sub">Tudo do Livro dos Ceifadores para consulta: ${C().entradas.length} entradas e ${C().armas.length} armas. Na ficha, use "Adicionar do livro".</p></div>${HB.botaoLivro('sh')}</div>
-      <div class="filtros" role="tablist">${cats.map(c => `<button class="aba ${f === c ? 'ativa' : ''}" data-act="filtro" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>
-      <label class="busca"><span class="sr">Buscar no compêndio</span><input id="busca-comp" data-busca placeholder="Buscar: Byakurai, postura, agarrar…" value="${esc(estado.busca || '')}"></label>
-      ${Object.entries(grupos).map(([g, es]) => `<h2 class="secao">${esc(g)} <small>${es.length}</small></h2><div class="comp-grupo">${es.map(e => `<details class="comp-ent"><summary>${esc(e.n)}<small>p. ${e.p}</small></summary><p>${esc(e.t)}</p></details>`).join('')}</div>`).join('')}
-      ${armas.length ? `<h2 class="secao">Armas <small>${armas.length}</small></h2><div class="tabela-rolagem"><table class="tabela-regra"><thead><tr><th>Arma</th><th>Dano</th><th>Crítico</th><th>Traços</th><th>Mãos</th><th>Preço</th></tr></thead><tbody>
-        ${armas.map(a => `<tr><td><b>${esc(a.n)}</b><br><small>${esc(a.cat)}</small></td><td>${esc(a.dano)} ${esc(a.tipo.toLowerCase())}</td><td>${a.crit}${a.crit < 20 ? '–20' : ''}</td><td>${esc(a.tracos)}</td><td>${a.maos}</td><td>${esc(a.preco)}</td></tr>`).join('')}</tbody></table></div>` : ''}
-      ${!xs.length && !armas.length ? '<p class="vazio">Nada encontrado.</p>' : ''}
-      <p class="dica">Texto extraído do PDF do Livro dos Ceifadores v0.7b (projeto gratuito de fãs, de Setsugiri e equipe; Bleach é de Tite Kubo). Tabelas complexas podem sair resumidas: confira no livro.</p></section>`;
+    const L = C().livro || [], cats = [...new Set(C().entradas.map(e => e.c))];
+    let f = estado.filtro || 'livro:0'; if (f === 'todos' || f === 'Todas') f = 'livro:0';
+    const busca = (estado.busca || '').trim().toLowerCase(), noLivro = f.startsWith('livro:');
+    const ci = Math.min(L.length - 1, Math.max(0, +(f.split(':')[1]) || 0));
+    const total = L.reduce((n, c) => n + c.s.length, 0);
+    const nav = `<nav class="comp-nav" aria-label="Capítulos e categorias">
+      <h3>Livro <small>${L.length} capítulos</small></h3>${L.map((c, i) => `<button class="comp-cap ${noLivro && ci === i ? 'ativa' : ''}" data-act="filtro" data-v="livro:${i}"><span>${esc(c.cap)}</span><small>p. ${c.p}</small></button>`).join('')}
+      <h3>Para a ficha <small>listas</small></h3>${cats.concat('Armas').map(c => `<button class="comp-cap ${f === c ? 'ativa' : ''}" data-act="filtro" data-v="${esc(c)}"><span>${esc(c)}</span><small>${c === 'Armas' ? C().armas.length : C().entradas.filter(e => e.c === c).length}</small></button>`).join('')}</nav>`;
+    let corpo = '';
+    if (busca) {
+      const sec = []; L.forEach((c, i) => c.s.forEach((s, k) => { if ((s.n + ' ' + s.t).toLowerCase().includes(busca)) sec.push({ c, i, s, k }); }));
+      const ents = C().entradas.filter(e => (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(busca));
+      const armas = C().armas.filter(a => (a.n + ' ' + a.tracos).toLowerCase().includes(busca));
+      corpo = `<p class="comp-res">${sec.length + ents.length + armas.length} resultados para “${esc(estado.busca.trim())}”</p>
+        ${ents.length ? `<h2 class="secao">Habilidades, kidos e regras <small>${ents.length}</small></h2><div class="comp-grupo">${ents.slice(0, 60).map(e => `<details class="comp-ent"><summary>${marca(e.n, busca)}<small>${esc(e.c)} · p. ${e.p}</small></summary>${paragrafos(e.t, busca)}</details>`).join('')}</div>` : ''}
+        ${armas.length ? `<h2 class="secao">Armas <small>${armas.length}</small></h2><div class="comp-grupo">${armas.map(a => `<div class="comp-ent aberta"><b>${marca(a.n, busca)}</b> <small>${esc(textoArma(a))}</small></div>`).join('')}</div>` : ''}
+        ${sec.length ? `<h2 class="secao">No livro <small>${sec.length}</small></h2>${sec.slice(0, 80).map(({ c, i, s, k }) => `<button class="comp-hit" data-act="filtro" data-v="livro:${i}" data-sec="cs-${k}"><b>${marca(s.n, busca)}</b><small>${esc(c.cap)} · p. ${s.p}</small><span>${marca(trecho(s.t, busca), busca)}</span></button>`).join('')}` : ''}
+        ${!sec.length && !ents.length && !armas.length ? '<p class="vazio">Nada encontrado.</p>' : ''}`;
+    } else if (noLivro && L[ci]) {
+      const c = L[ci];
+      corpo = `<header class="comp-cab"><small>Capítulo ${ci + 1} de ${L.length}</small><h2>${esc(c.cap)}</h2>
+          <details class="comp-indice"><summary>Índice do capítulo (${c.s.length} seções)</summary><ol>${c.s.map((s, k) => `<li><a href="#compendio" data-act="comp-ir" data-alvo="cs-${k}">${esc(s.n)}</a></li>`).join('')}</ol></details></header>
+        <article class="comp-texto">${c.s.map((s, k) => `<section id="cs-${k}"><h3>${esc(s.n)} <small>p. ${s.p}</small></h3>${paragrafos(s.t)}</section>`).join('')}</article>
+        <div class="comp-pag">${ci > 0 ? `<button class="btn" data-act="filtro" data-v="livro:${ci - 1}">← ${esc(L[ci - 1].cap)}</button>` : '<span></span>'}${ci < L.length - 1 ? `<button class="btn primario" data-act="filtro" data-v="livro:${ci + 1}">${esc(L[ci + 1].cap)} →</button>` : ''}</div>`;
+    } else if (f === 'Armas') {
+      const armas = C().armas;
+      corpo = `<header class="comp-cab"><h2>Armas</h2></header><div class="tabela-rolagem"><table class="tabela-regra"><thead><tr><th>Arma</th><th>Dano</th><th>Crítico</th><th>Traços</th><th>Mãos</th><th>Preço</th></tr></thead><tbody>
+        ${armas.map(a => `<tr><td><b>${esc(a.n)}</b><br><small>${esc(a.cat)}</small></td><td>${esc(a.dano)} ${esc(a.tipo.toLowerCase())}</td><td>${a.crit}${a.crit < 20 ? '–20' : ''}</td><td>${esc(a.tracos)}</td><td>${a.maos}</td><td>${esc(a.preco)}</td></tr>`).join('')}</tbody></table></div>`;
+    } else {
+      const xs = C().entradas.filter(e => e.c === f), grupos = {};
+      xs.forEach(e => { const k = e.s || f; (grupos[k] = grupos[k] || []).push(e); });
+      corpo = `<header class="comp-cab"><h2>${esc(f)}</h2><p class="sub">Toque para abrir. Na ficha, use “Adicionar do livro” para colocar direto.</p></header>
+        ${Object.entries(grupos).map(([g, es]) => `<h3 class="secao">${esc(g)} <small>${es.length}</small></h3><div class="comp-grupo">${es.map(e => `<details class="comp-ent"><summary>${esc(e.n)}${e.chave ? ' <i class="tag">chave</i>' : ''}<small>p. ${e.p}</small></summary>${paragrafos(e.t)}</details>`).join('')}</div>`).join('')}`;
+    }
+    return `<section class="pagina compendio"><div class="pagina-topo"><div><h1 class="titulo-hq">Compêndio</h1><p class="sub">O Livro dos Ceifadores inteiro: ${L.length} capítulos, ${total} seções, ${C().entradas.length} habilidades e regras e ${C().armas.length} armas.</p></div>${HB.botaoLivro('sh')}</div>
+      <label class="busca comp-busca"><span class="sr">Buscar no livro</span><input id="busca-comp" type="search" data-busca placeholder="Buscar no livro todo: Byakurai, agarrar, Sintonia…" value="${esc(estado.busca || '')}"></label>
+      <div class="comp-layout">${nav}<div class="comp-corpo">${corpo}</div></div>
+      <p class="dica">Texto extraído do PDF do Livro dos Ceifadores v0.7b (projeto gratuito de fãs, de Setsugiri e equipe; Bleach é de Tite Kubo). Tabelas podem sair resumidas: confira no PDF.</p></section>`;
   }
   const botao = (dest, rotulo) => `<button type="button" class="btn pequeno comp-btn" data-act="comp-seletor" data-dest="${dest}">${esc(rotulo)}</button>`;
 
@@ -92,15 +120,23 @@
   }
   // Habilidades dos Caminhos e aptidões, cada uma com o que falta para pegar.
   function opcoesNivel(h, ctx) {
-    const X = HB.SH, xs = C().entradas.filter(e => (e.c === 'Zankensoki' && /^Habilidades do/.test(e.s)) || e.c === 'Aptidões');
+    const X = HB.SH, xs = C().entradas.filter(e => (e.c === 'Zankensoki' && (/^Habilidades do/.test(e.s) || e.chave)) || e.c === 'Aptidões');
     const tem = new Set((h.habilidades || []).map(x => norm(x.nome)));
     return xs.map(e => {
-      const f = faltas(h, e, ctx), cam = X.CAMINHOS.find(c => e.s === 'Habilidades do ' + c.nome);
+      const f = faltas(h, e, ctx), cam = X.CAMINHOS.find(c => e.s === 'Habilidades do ' + c.nome || e.cam === c.id);
       // Habilidade de Caminho sem requisito escrito ainda pede ao menos Aprendiz nele.
       if (cam && !(ctx.afin[cam.id] | 0) && !f.some(x => x.includes(' em ' + cam.nome))) f.unshift('Aprendiz em ' + cam.nome);
       return { e, ja: tem.has(norm(e.n)), falta: f };
     });
   }
   const entradaPorNome = n => C().entradas.find(e => norm(e.n) === norm(n));
-  HB.SHC = { seletor, pagina, botao, aplicar, CUSTO_CICLO, opcoesNivel, entradaPorNome, reqDe };
+  // Habilidade chave e Marcos de Progresso (cam = id do Caminho, g = 1/3/5/7/10).
+  const gradVal = v => [10, 7, 5, 3, 1].find(x => v >= x) || 0;
+  const chaveDe = cam => C().entradas.find(e => e.cam === cam && e.chave);
+  const temHab = (h, n) => (h.habilidades || []).some(x => norm(x.nome) === norm(n));
+  const marcos = (cam, g) => C().entradas.filter(e => e.cam === cam && e.g === g && !e.chave);
+  // Pacote da chave: a própria habilidade e o que vem junto (ex.: Turbilhão de Golpes com Corpo Treinado).
+  const pacoteChave = cam => [chaveDe(cam)].concat(marcos(cam, 1)).filter(Boolean);
+  const addEntradas = (h, es) => es.forEach(e => { if (!temHab(h, e.n)) h.habilidades = (h.habilidades || []).concat({ nome: e.n, desc: e.t }); });
+  HB.SHC = { seletor, pagina, botao, aplicar, CUSTO_CICLO, opcoesNivel, entradaPorNome, reqDe, gradVal, chaveDe, temHab, marcos, pacoteChave, addEntradas };
 })(window.HB);

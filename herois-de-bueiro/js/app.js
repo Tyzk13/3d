@@ -33,17 +33,25 @@
     else html = paginaInicio();
     const foco = document.activeElement && document.activeElement.id;
     raiz().innerHTML = html;
+    vistasFicha();
     travarLeitura();
     raiz().querySelectorAll('input:not([type=number]):not([type=file]):not([type=checkbox]):not([type=range]):not([maxlength])').forEach(i => (i.maxLength = 200));
     raiz().querySelectorAll('textarea:not([maxlength])').forEach(t => (t.maxLength = 5000));
     if (foco) { const el = document.getElementById(foco); if (el && el.matches('input,textarea')) { el.focus(); if (/^(text|search|email|url|tel|password)?$/.test(el.type || '') || el.tagName === 'TEXTAREA') { try { const n = el.value.length; el.setSelectionRange(n, n); } catch (e) { /* campo sem cursor de texto */ } } } }
     document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('ativo', a.dataset.sec === secao(nome)));
   }
+  // Celular: a ficha vira três partes (Status, Atributos, Jogar) com um seletor que gruda no topo.
+  const VISTAS = [['status', 'Status'], ['atributos', 'Atributos'], ['jogar', 'Jogar']];
+  function vistasFicha() {
+    const g = raiz().querySelector('.ficha-grade'); if (!g) return;
+    const v = VISTAS.some(x => x[0] === estado.vista) ? estado.vista : 'status'; g.dataset.vista = v;
+    g.insertAdjacentHTML('beforebegin', `<div class="ficha-vistas" role="tablist" aria-label="Partes da ficha">${VISTAS.map(([k, n]) => `<button type="button" role="tab" aria-selected="${v === k}" class="${v === k ? 'ativa' : ''}" data-act="vista" data-v="${k}">${n}</button>`).join('')}</div>`);
+  }
   const secao = n => ({ inicio: '', criar: 'herois', nivel: 'herois', compendio: 'regras',  heroi: 'herois', herois: 'herois', campanhas: 'campanhas', mesa: 'campanhas', campanha: 'campanhas', escudo: 'campanhas', viloes: 'viloes', vilao: 'viloes', regras: 'regras' })[n] || '';
   const naoAchou = (t, volta) => `<section class="pagina"><div class="vazio-grande"><p>${esc(t)}</p><a class="btn" href="${volta}">Voltar</a></div></section>`;
 
   // Fichas de outras pessoas: dá para ver, trocar de aba e rolar; não dá para mudar.
-  const LIVRES = ['aba', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'sh-multi', 'ajuste', 'ajuste-fixo'];
+  const LIVRES = ['aba', 'vista', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'comp-ir', 'sh-multi', 'ajuste', 'ajuste-fixo'];
   function travarLeitura() {
     raiz().querySelectorAll('.leitura').forEach(box => box.querySelectorAll('input,select,textarea,button').forEach(el => {
       if (el.closest('.rolar-livre') || LIVRES.includes(el.dataset.act)) return;
@@ -280,7 +288,11 @@
       p.condicoes = (p.condicoes || []).includes(v) ? p.condicoes.filter(x => x !== v) : (p.condicoes || []).concat(v);
       S.salvar('campanhas', c, 300); render();
     },
-    filtro(el) { estado.filtro = el.dataset.v; render(); },
+    filtro(el) { estado.filtro = el.dataset.v; if (el.closest('.compendio')) { const alvo = el.dataset.sec; estado.busca = ''; render(); const c = (alvo && document.getElementById(alvo)) || UI.$('.comp-corpo'); if (c) c.scrollIntoView({ block: 'start' }); return; } render(); },
+    vista(el) { estado.vista = el.dataset.v; const g = raiz().querySelector('.ficha-grade'); if (!g) return; g.dataset.vista = estado.vista;
+      el.parentNode.querySelectorAll('button').forEach(b => { b.classList.toggle('ativa', b === el); b.setAttribute('aria-selected', b === el); });
+      const t = el.parentNode.getBoundingClientRect().top; if (t < 0 || t > 200) el.parentNode.scrollIntoView({ block: 'start' }); },
+    'comp-ir'(el, e) { if (e) e.preventDefault(); const s = document.getElementById(el.dataset.alvo); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     'novo-vilao'() { const v = SI.ativo.novoVilao(); v.sistema = SI.ativo.id; v.dono = P.eu(); S.salvar('viloes', v, 0); location.hash = '#vilao-' + v.id; },
     'duplicar-vilao'() {
       const v = F.pegarVilao(rota().slice(6)); const n = S.clone(v); delete n.id; delete n.base; n.dono = P.eu(); n.nome += v.base ? '' : ' (cópia)';
@@ -590,6 +602,7 @@
         return;
       }
       if (el.matches('[data-f]') && el.type !== 'number' && el.tagName !== 'SELECT' && el.type !== 'checkbox') gravarCampo(el, false);
+      if (el.dataset.f === 'nome') { const b = UI.$('.ficha-fixa b'); if (b) b.textContent = el.value; }
       if (el.matches('[data-w]') && el.type !== 'number' && el.tagName !== 'SELECT') HB.Criador.campo(el, false);
       if (el.matches('[data-f-part]')) {
         const c = campanhaAtual(), cb = combateAtual(c), p = cb.parts.find(x => x.uid === el.dataset.fPart);
@@ -685,7 +698,7 @@
     document.body.dataset.sistema = sis ? sis.id : '';
     if (chip) { chip.hidden = !sis; chip.textContent = sis ? sis.nome : ''; }
     UI.$('.nav').hidden = !sis;
-    if (sis) { UI.$('[data-sec=herois]').textContent = sis.rotulos.personagens; UI.$('[data-sec=viloes]').textContent = sis.rotulos.ameacas; }
+    if (sis) { UI.$('[data-sec=herois] span').textContent = sis.rotulos.personagens; UI.$('[data-sec=viloes] span').textContent = sis.rotulos.ameacas; }
   }
 
   // Menu da conta no topo.

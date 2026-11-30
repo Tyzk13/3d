@@ -66,12 +66,19 @@
     const X = HB.SH, nomeP = id => X.PERICIAS.find(p => p.id === id).nome;
     const soma = h => X.TODOS.reduce((s, a) => s + X.val(h, a), 0);
     const cri = h => (h._cri = Object.assign({ divPericias: [], livres: [], trs: [], extraAttr: 'INT' }, h._cri || {}));
+    const chavesDe = p => X.CAMINHOS.filter(c => new RegExp('\\b' + c.nome + '\\b').test(p.chave)).map(c => c.id);
+    // Habilidade chave do Ponto de Partida (com escolha quando o livro dá duas opções).
+    const passoPartida = h => { const p = X.PARTIDAS[h.partida]; if (!p) return '';
+      const cs = chavesDe(p), atual = cs.length === 1 ? cs[0] : (h._cri || {}).chave;
+      const cards = cs.map(id => { const e = HB.SHC.chaveDe(id); return e ? { id, nome: e.n, sub: X.CAMINHOS.find(c => c.id === id).nome, desc: e.t.length > 260 ? e.t.slice(0, 260) + '…' : e.t } : null; }).filter(Boolean);
+      return `<h3>Habilidade Chave${cs.length > 1 ? ': escolha uma' : ''}</h3>${cartoes(cards, '_cri.chave', atual || '')}<h3>Ponto de Partida</h3>`; };
     return [passoIdentidade(sis),
       { titulo: 'Divisão da Gotei 13 (opcional)', html: h => cartoes([{ id: 0, nome: 'Sem divisão', sub: 'Atributos: quaisquer · perícias à escolha', desc: 'Sem característica de divisão.' }]
           .concat(X.DIVISOES.map(d => ({ id: d.n, nome: X.nomeDivisao(d.n), sub: 'Atributos: ' + (d.nota || d.attrs.map(X.nomeAttr).join(' e ')), desc: d.car }))), 'divisao', h.divisao | 0),
         valido: h => ok(h.divisao ? X.nomeDivisao(h.divisao) + ' escolhida.' : 'Sem divisão. Os 3 pontos extras e as 2 perícias extras ficam livres.') },
-      { titulo: 'Ponto de Partida', html: h => cartoes(Object.entries(X.PARTIDAS).map(([k, p]) => ({ id: k, nome: p.nome, sub: p.pv + ' de vida + CON · Afinidade: ' + p.afin.map(a => X.CAMINHOS.find(c => c.id === a).nome).join(' e '), desc: p.chave + '. ' + p.bonus })), 'partida', h.partida || ''),
-        valido: h => (X.PARTIDAS[h.partida] ? ok(X.PARTIDAS[h.partida].nome + ' escolhido.') : falta('Escolha um Ponto de Partida.')) },
+      { titulo: 'Ponto de Partida', html: h => passoPartida(h) + cartoes(Object.entries(X.PARTIDAS).map(([k, p]) => ({ id: k, nome: p.nome, sub: p.pv + ' de vida + CON · Afinidade: ' + p.afin.map(a => X.CAMINHOS.find(c => c.id === a).nome).join(' e '), desc: p.chave + '. ' + p.bonus })), 'partida', h.partida || ''),
+        valido: h => { const p = X.PARTIDAS[h.partida]; if (!p) return falta('Escolha um Ponto de Partida.'); const cs = chavesDe(p);
+          return cs.length > 1 && !cs.includes((h._cri || {}).chave) ? falta('Escolha a Habilidade Chave.') : ok(p.nome + ' escolhido.'); } },
       { titulo: 'Origem especial e clã (opcional)', html: h => `<h3>Vizard</h3>${cartoes([{ id: 'nao', nome: 'Só shinigami', desc: 'Sem poderes de hollow.' },
             { id: 'sim', nome: 'Vizard', sub: 'com aprovação do Narrador', desc: 'Hollow interior e máscara: na Hollowficação, +1 em Força, Destreza e Constituição e acesso ao Cero. É crime digno de execução na Soul Society.' }], '_cri.vizard', (h._cri && h._cri.vizard) || 'nao')}
           <h3>Clã</h3>${cartoes([{ id: '', nome: 'Nenhum' }].concat(Object.entries(X.CLAS).map(([k, c]) => ({ id: k, nome: c.nome, sub: 'narrativo', desc: c.texto }))), 'cla', h.cla || '')}
@@ -112,6 +119,9 @@
   function finalizarSH(h) {
     const c = h._cri || {}; delete h._cri;
     h.vizard = c.vizard === 'sim';
+    const p = HB.SH.PARTIDAS[h.partida], cs = p ? HB.SH.CAMINHOS.filter(x => new RegExp('\\b' + x.nome + '\\b').test(p.chave)).map(x => x.id) : [];
+    const ch = cs.length === 1 ? cs[0] : cs.includes(c.chave) ? c.chave : '';
+    if (ch) HB.SHC.addEntradas(h, HB.SHC.pacoteChave(ch));
     (c.divPericias || []).concat(c.livres || []).forEach(id => { h.pericias[id] = { grau: 1, outros: 0 }; });
     (c.trs || []).forEach(id => { h.trs[id] = { grau: 1, outros: 0 }; });
   }
@@ -152,16 +162,27 @@
   function habNivelSH(h, t, n) {
     const X = HB.SH, afin = Object.assign({}, h.afinidades); if (t.caminho) afin[t.caminho] = (afin[t.caminho] | 0) + 1;
     const ops = HB.SHC.opcoesNivel(h, { afin, n }), grupos = {};
-    ops.forEach(o => { const g = o.e.c === 'Aptidões' ? o.e.s : o.e.s.replace('Habilidades do ', 'Caminho: '); (grupos[g] = grupos[g] || []).push(o); });
+    ops.forEach(o => { const g = o.e.chave ? 'Habilidades chave' : o.e.c === 'Aptidões' ? o.e.s : o.e.s.replace('Habilidades do ', 'Caminho: '); (grupos[g] = grupos[g] || []).push(o); });
     const cam = t.caminho && X.CAMINHOS.find(c => c.id === t.caminho), ordem = Object.keys(grupos).sort((a, b) => (cam && a.includes(cam.nome) ? -1 : 0) - (cam && b.includes(cam.nome) ? -1 : 0));
     const livres = ops.filter(o => !o.falta.length && !o.ja).length;
     const sel = `<select id="nv-hab" data-w="hab" data-re><option value="">Nenhuma por enquanto</option>${ordem.filter(g => grupos[g].some(o => !o.falta.length)).map(g => `<optgroup label="${esc(g)}">${grupos[g].filter(o => !o.falta.length).map(o => `<option value="${esc(o.e.n)}" ${t.hab === o.e.n ? 'selected' : ''}>${esc(o.e.n)}${o.ja ? ' (já tem)' : ''}</option>`).join('')}</optgroup>`).join('')}<option value="__livre" ${t.hab === '__livre' ? 'selected' : ''}>Outra (escrever)</option></select>`;
     const esc1 = t.hab && t.hab !== '__livre' && ops.find(o => o.e.n === t.hab);
-    const bloq = ops.filter(o => o.falta.length && (!cam || o.e.s.includes(cam.nome) || o.e.c === 'Aptidões'));
+    const bloq = ops.filter(o => o.falta.length && (!cam || o.e.s.includes(cam.nome) || o.e.cam === cam.id || o.e.c === 'Aptidões'));
     return `<label class="campo"><span>Habilidade ou aptidão do livro <small>${livres} disponíveis agora</small></span>${sel}</label>
       ${t.hab === '__livre' ? `<label class="campo"><span>Nome da habilidade</span><input id="nv-hab-livre" data-w="habLivre" value="${esc(t.habLivre || '')}" maxlength="200"></label>` : ''}
       ${esc1 ? `<div class="cri-desc"><b>${esc(esc1.e.n)}</b>${HB.SHC.reqDe(esc1.e) ? `<small>Requisito: ${esc(HB.SHC.reqDe(esc1.e))}</small>` : ''}<p>${esc(esc1.e.t)}</p></div>` : ''}
       ${bloq.length ? `<details class="cri-bloq"><summary>Ainda não dá para pegar (${bloq.length})</summary><ul>${bloq.map(o => `<li><b>${esc(o.e.n)}</b>: falta ${esc(o.falta.join(', '))}</li>`).join('')}</ul></details>` : ''}`;
+  }
+  // S&H: Marco de Progresso ao chegar numa Graduação nova (só com a Habilidade Chave do Caminho).
+  function marcoNivelSH(h, t) {
+    if (!t.caminho) return { html: '', add: [] };
+    const X = HB.SH, Q = HB.SHC, cam = X.CAMINHOS.find(c => c.id === t.caminho), v0 = (h.afinidades || {})[t.caminho] | 0, g0 = Q.gradVal(v0), g1 = Q.gradVal(v0 + 1);
+    if (g1 === g0) return { html: `<p class="dica">${esc(cam.nome)}: continua ${X.graduacao(v0 + 1)}. Marco de Progresso novo em ${X.graduacao([3, 5, 7, 10].find(x => x > v0 + 1) || 10)}.</p>`, add: [] };
+    const chave = Q.chaveDe(t.caminho), temChave = chave && (Q.temHab(h, chave.n) || t.hab === chave.n);
+    const ms = g1 === 1 ? [] : Q.marcos(t.caminho, g1);
+    if (!ms.length) return { html: `<div class="cri-marco"><b>Nova graduação: ${X.graduacao(v0 + 1)} em ${esc(cam.nome)}</b>${g1 === 1 && chave && !temChave ? `<p>Para receber os Marcos deste Caminho, pegue a habilidade chave <b>${esc(chave.n)}</b> (na lista acima).</p>` : '<p>O livro (v0.7b) não traz Marco para esta graduação.</p>'}</div>`, add: [] };
+    if (!temChave) return { html: `<div class="cri-marco off"><b>Nova graduação: ${X.graduacao(v0 + 1)} em ${esc(cam.nome)}</b><p>O Marco de Progresso (${esc(ms.map(m => m.n).join(', '))}) só vem com a habilidade chave <b>${esc(chave ? chave.n : '')}</b>, que você ainda não tem.</p></div>`, add: [] };
+    return { html: `<div class="cri-marco"><b>Marco de Progresso: ${X.graduacao(v0 + 1)} em ${esc(cam.nome)}</b>${ms.map(m => `<p><b>${esc(m.n)}.</b> ${esc(m.t)}</p>`).join('')}<small>Entra sozinho na aba Habilidades.</small></div>`, add: ms };
   }
   // S&H: a Zanpakuto não sobe com o nível; mostra o que falta e os Pontos de Efeito.
   function zanNivelSH(h, t) {
@@ -186,15 +207,18 @@
       return { titulo: `Subir para o nível ${n}`, max: n > 20, itens: [
         `<div class="cri-resumo">${linha('Vida', '+' + X.pvPorNivel(n) + (marco ? ' + CON (' + (X.pvPorNivel(n) + X.val(h, 'CON')) + ')' : ''))}${linha('Reiryoku', '+3' + (marco ? ' + ESP (' + (3 + X.val(h, 'ESP')) + ')' : ''))}${linha('Bônus de treino', '+' + X.bonusTreino(n) + (X.bonusTreino(n) > d.bt ? ' (sobe!)' : ''))}${n === 10 ? linha('Limite de atributo', '10') : ''}</div>`,
         `<h3>Ponto de Progressão</h3><p class="dica">+1 de Afinidade num Caminho e uma habilidade ou aptidão.</p>${cartoes(X.CAMINHOS.map(c => ({ id: c.id, nome: c.rotulo, sub: 'Afinidade ' + ((h.afinidades || {})[c.id] | 0) + ' → ' + (((h.afinidades || {})[c.id] | 0) + 1) + ' (' + X.graduacao(((h.afinidades || {})[c.id] | 0) + 1) + ')' })), 'caminho', t.caminho || '')}
-          ${habNivelSH(h, t, n)}`,
+          ${habNivelSH(h, t, n)}${marcoNivelSH(h, t).html}`,
         zanNivelSH(h, t),
         aum ? `<h3>Aumento de Atributo: 2 pontos <small>${gastos}/2</small></h3><div class="cri-attrs">${X.ATRIBUTOS.map(a => `<div class="cri-attr"><b>${a.nome} ${X.sinal(X.val(h, a.id))}</b>${passo('attrs.' + a.id, '+' + ((t.attrs || {})[a.id] | 0), a.nome, 0, 2)}</div>`).join('')}</div>` : '',
         mest ? `<h3>Mestre em uma perícia</h3>${treinadas.length ? cartoes(treinadas.map(p => ({ id: p.id, nome: p.nome })), 'mestre', t.mestre || '') : '<p class="dica">Nenhuma perícia treinada para virar mestre.</p>'}` : ''],
         valido: () => !t.caminho ? falta('Escolha o Caminho do Ponto de Progressão.') : aum && gastos !== 2 ? falta('Distribua os 2 pontos de atributo.') : mest && treinadas.length && !t.mestre ? falta('Escolha a perícia de mestre.') : ok('Pronto para aplicar.'),
         aplicar: () => {
+          const marco = marcoNivelSH(h, t).add; // antes de subir a Afinidade
           h.nivel = n; h.afinidades = h.afinidades || {}; h.afinidades[t.caminho] = Math.min(10, (h.afinidades[t.caminho] | 0) + 1);
           const hab = t.hab === '__livre' ? (t.habLivre || '').trim() : t.hab, ent = t.hab !== '__livre' && hab && HB.SHC.entradaPorNome(hab);
           if (hab) h.habilidades = (h.habilidades || []).concat({ nome: hab, desc: ent ? ent.t : 'Nível ' + n });
+          if (ent && ent.chave) HB.SHC.addEntradas(h, HB.SHC.marcos(ent.cam, 1));
+          HB.SHC.addEntradas(h, marco);
           if (aum) X.TODOS.forEach(a => { h.atributos[a] = X.val(h, a) + ((t.attrs || {})[a] | 0); });
           if (mest && t.mestre) h.pericias[t.mestre] = Object.assign({}, h.pericias[t.mestre], { grau: 2 });
         } };
