@@ -925,3 +925,9 @@ body[data-sistema="acr"] .titulo-hq, body[data-sistema="acr"] .bloco-topo h3, bo
 .ficha-sel.acr-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
 .acr-per { table-layout: auto; } .acr-per select { min-width: 0; width: 100%; max-width: 7.5rem; } .acr-per .btn-dado { padding-inline: .35rem; white-space: nowrap; }
 .acr-per th, .acr-per td { padding-inline: .25rem; }
+@media (max-width: 600px) {
+  .acr-per thead th:nth-child(3), .acr-per td:nth-child(3), .acr-per th small, .acr-per sup { display: none; }
+  .acr-per select { min-width: 6.4rem; max-width: 6.4rem; font-size: .85rem; }
+  .acr-per th[scope=row] { font-size: .9rem; }
+  .ficha-sel.acr-sel { grid-template-columns: 1fr 1fr; }
+}
