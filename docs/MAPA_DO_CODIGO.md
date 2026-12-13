@@ -28,12 +28,12 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
-| `herois-de-bueiro/css/app.css` | 895 | 75 KB |
+| `herois-de-bueiro/css/app.css` | 928 | 79 KB |
 | `herois-de-bueiro/gerar-index-unico.py` | 69 | 5 KB |
-| `herois-de-bueiro/index.html` | 47 | 3 KB |
-| `herois-de-bueiro/js/app.js` | 750 | 58 KB |
+| `herois-de-bueiro/index.html` | 53 | 3 KB |
+| `herois-de-bueiro/js/app.js` | 751 | 58 KB |
 | `herois-de-bueiro/js/auth.js` | 125 | 7 KB |
-| `herois-de-bueiro/js/criador.js` | 317 | 38 KB |
+| `herois-de-bueiro/js/criador.js` | 322 | 39 KB |
 | `herois-de-bueiro/js/dados.js` | 51 | 2 KB |
 | `herois-de-bueiro/js/ficha.js` | 367 | 33 KB |
 | `herois-de-bueiro/js/firebase-config.js` | 19 | 1 KB |
@@ -44,12 +44,14 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/sh-comp-ui.js` | 147 | 14 KB |
 | `herois-de-bueiro/js/sh-compendio.js` | 6 | 483 KB |
 | `herois-de-bueiro/js/sh-ficha.js` | 458 | 56 KB |
+| `herois-de-bueiro/js/sh-kido.js` | 189 | 20 KB |
 | `herois-de-bueiro/js/sh-regras.js` | 203 | 18 KB |
 | `herois-de-bueiro/js/sistema-hb.js` | 76 | 6 KB |
 | `herois-de-bueiro/js/sistemas.js` | 64 | 4 KB |
 | `herois-de-bueiro/js/store.js` | 139 | 7 KB |
 | `herois-de-bueiro/js/ui.js` | 194 | 12 KB |
 | `herois-de-bueiro/testes/regras-firestore.test.mjs` | 85 | 8 KB |
+| `herois-de-bueiro/tools/compendio-sh/acoes_kido.py` | 22 | 1 KB |
 | `herois-de-bueiro/tools/compendio-sh/completar.py` | 208 | 15 KB |
 | `herois-de-bueiro/tools/compendio-sh/extrair.py` | 77 | 5 KB |
 | `herois-de-bueiro/vendor/firebase/firebase-app-check-compat.js` | 5 | 23 KB |
@@ -135,13 +137,13 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `mini` 9 · `troca` 19
 
 ### `herois-de-bueiro/js/app.js`
-`raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 559 · `ligar` 587 · `gravarCampo` 639 · `aoMudarRemoto` 654 · `backup` 661 · `entrarNa` 688 · `erroLogin` 693 · `desenharTopo` 707 · `desenharConta` 716 · `carregarNomes` 727 · `depoisDoLogin` 735 · `iniciar` 737
+`raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 559 · `ligar` 588 · `gravarCampo` 640 · `aoMudarRemoto` 655 · `backup` 662 · `entrarNa` 689 · `erroLogin` 694 · `desenharTopo` 708 · `desenharConta` 717 · `carregarNomes` 728 · `depoisDoLogin` 736 · `iniciar` 738
 
 ### `herois-de-bueiro/js/auth.js`
 `carregar` 11 · `iniciar` 13 · `entrarGoogle` 48 · `entrarEmail` 60 · `entrarLocal` 66 · `contasLocais` 74 · `sair` 75 · `perfis` 82 · `nome` 97 · `publicarPerfil` 105 · `firestore()` 117
 
 ### `herois-de-bueiro/js/criador.js`
-`pegar` 8 · `por` 9 · `cartoes` 10 · `chips` 12 · `passo` 14 · `ok` 15 · `linha` 16 · `passoIdentidade` 19 · `passosHB` 31 · `bonusTxt` 33 · `escolhas` 34 · `faltaEscolha` 40 · `passosSH` 65 · `soma` 67 · `cri` 68 · `chavesDe` 69 · `passoPartida` 71 · `finalizarSH` 119 · `passosOP2` 130 · `habNivelSH` 162 · `marcoNivelSH` 177 · `zanNivelSH` 188 · `tem` 190 · `nivelPlano` 196 · `telaCriar` 245 · `telaNivel` 259 · `alvo` 272 · `iniciar` 273 · `limparDependentes` 277 · `salvarNovo` 283 · `acoes` 289 · `campo` 309
+`pegar` 8 · `por` 9 · `cartoes` 10 · `chips` 12 · `passo` 14 · `ok` 15 · `linha` 16 · `passoIdentidade` 19 · `passosHB` 31 · `bonusTxt` 33 · `escolhas` 34 · `faltaEscolha` 40 · `passosSH` 65 · `soma` 67 · `cri` 68 · `chavesDe` 69 · `passoPartida` 71 · `finalizarSH` 119 · `passosOP2` 130 · `passosDe` 161 · `habNivelSH` 165 · `marcoNivelSH` 180 · `zanNivelSH` 191 · `tem` 193 · `nivelPlano` 199 · `telaCriar` 249 · `telaNivel` 263 · `alvo` 276 · `iniciar` 277 · `limparDependentes` 281 · `salvarNovo` 287 · `acoes` 294 · `campo` 314
 
 ### `herois-de-bueiro/js/dados.js`
 `d` 4 · `rolar` 5 · `soma` 6 · `teste` 9 · `ataque` 20 · `livre` 35
@@ -166,6 +168,9 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 
 ### `herois-de-bueiro/js/sh-ficha.js`
 `novoPersonagem` 5 · `nomeClasse` 16 · `ehVilao` 17 · `pvAtual` 18 · `manaAtual` 19 · `ataqueZanpakuto` 22 · `ataquesDe` 31 · `penalidade` 43 · `teste` 46 · `testeBase` 51 · `ataque` 68 · `combatente` 74 · `bonusDe` 77 · `hexagono` 99 · `passo` 110 · `selGrau` 111 · `ficha` 113 · `seletorMulti` 210 · `lista` 214 · `abaFicha` 220 · `blocoVizard` 276 · `atr` 294 · `novoVilao` 309 · `aplicarGuia` 313 · `viloes` 323 · `listaViloes` 324 · `paginaViloes` 334 · `fichaVilao` 338 · `num` 340 · `regras` 376 · `t` 377 · `progressao()` 416 · `aoMudarCampo()` 449
+
+### `herois-de-bueiro/js/sh-kido.js`
+`CAT` 6 · `cicloMax` 14 · `norm` 15 · `nomeCompleto` 16 · `sn` 17 · `porId` 18 · `refDe` 20 · `acoesTxt` 26 · `metaTxt` 27 · `badges` 28 · `stats` 30 · `tem` 32 · `esperado` 40 · `conta` 41 · `resolTxt` 50 · `qual` 60 · `detalhes` 65 · `aba` 71 · `filtra` 76 · `cartao` 77 · `contagem` 92 · `janela` 117 · `corpo` 129 · `re` 139 · `conjurar` 146 · `on` 150 · `comoEntrada` 178 · `novoConhecido` 179 · `listaCompendio` 181 · `tabelaRegras` 185
 
 ### `herois-de-bueiro/js/sh-regras.js`
 `nomeAttr` 8 · `graduacao` 34 · `nomeDivisao` 62 · `bonusTreino` 78 · `pvPorNivel` 81 · `limiteAttr` 82 · `marcosAte` 83 · `aumentosAte` 84 · `mestrias` 85 · `hollowAtiva` 88 · `bonusHollow` 89 · `bonusTestesHollow` 90 · `duracaoHollow` 91 · `valBase` 103 · `val` 104 · `bonusPericia` 105 · `bonusTR` 111 · `derivados` 117 · `d` 142 · `rolarExpr` 143 · `testeD20` 155 · `jogadaAtaque` 161 · `limiteInimigo` 194

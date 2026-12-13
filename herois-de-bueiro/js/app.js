@@ -27,7 +27,7 @@
     else if (nome === 'viloes') html = SI.ativo.paginaViloes(estado);
     else if (nome === 'vilao') { const v = F.pegarVilao(id); html = v ? SI.de(v).fichaVilao(v, estado) : naoAchou('Essa ameaça não existe mais.', '#viloes'); }
     else if (nome === 'regras') html = SI.ativo.regras();
-    else if (nome === 'compendio') html = SI.idAtivo === 'sh' ? HB.SHC.pagina(estado) : naoAchou('O compêndio é do Shinigamis & Hollows. Abra esse livro na estante.', '#inicio');
+    else if (nome === 'compendio') html = SI.idAtivo === 'sh' ? HB.SHC.pagina(estado) : SI.ativo && SI.ativo.paginaCompendio ? SI.ativo.paginaCompendio(estado) : naoAchou('Este livro não tem compêndio. Abra o Shinigamis & Hollows ou o Achromatopsia na estante.', '#inicio');
     else if (nome === 'criar') { html = HB.Criador.telaCriar(); if (!html) { location.hash = '#herois'; return; } }
     else if (nome === 'nivel') { const h = S.pegar('herois', id); html = h && P.podeEditarHeroi(h) ? HB.Criador.telaNivel(h) : naoAchou('Essa ficha não existe ou não é sua.', '#herois'); }
     else html = paginaInicio();
@@ -563,6 +563,7 @@
   }
 
   Object.assign(A, HB.Criador.acoes(topo => { render(); if (topo) window.scrollTo(0, 0); }));
+  if (HB.ACR && HB.ACR.acoes) Object.assign(A, HB.ACR.acoes({ render, docDe }));
 
   const SUBMITS = {
     'rolar-livre'(form) {
@@ -642,8 +643,8 @@
     if (el.type === 'number' || el.hasAttribute('data-num')) v = v === '' ? 0 : +v;
     setCaminho(x.o, el.dataset.f, v);
     // Mudou a classe ou a origem: limpa escolhas que não valem mais.
-    if (el.dataset.f === 'classe') { x.o.escolhas.classe = {}; x.o.escolhas.maestria = ''; }
-    if (el.dataset.f === 'origem') { x.o.escolhas.origem = {}; x.o.elementos = []; x.o.formaBestial = false; }
+    if (el.dataset.f === 'classe' && x.o.escolhas && SI.de(x.o).id !== 'acr') { x.o.escolhas.classe = {}; x.o.escolhas.maestria = ''; }
+    if (el.dataset.f === 'origem' && x.o.escolhas && SI.de(x.o).id !== 'acr') { x.o.escolhas.origem = {}; x.o.elementos = []; x.o.formaBestial = false; }
     S.salvar(x.col, x.o, rerender ? 300 : 800);
     const sis = SI.de(x.o); if (sis.aoMudarCampo) { sis.aoMudarCampo(x.o, el.dataset.f); S.salvar(x.col, x.o, rerender ? 300 : 800); }
     if (rerender) render();

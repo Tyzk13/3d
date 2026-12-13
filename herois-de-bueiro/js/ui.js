@@ -119,7 +119,7 @@
   // ---------- Resultados de rolagens ----------
   const sessao = []; // resultados desta visita (fora de campanha)
   function dadosHtml(ds) {
-    return ds.map(x => `<span class="dado d${x.l}${x.neg ? ' neg' : ''}" title="d${x.l}">${x.v}</span>`).join('');
+    return ds.map(x => `<span class="dado d${x.l}${x.neg ? ' neg' : ''}${x.fora ? ' fora' : ''}" title="d${x.l}${x.fora ? ' (descartado)' : ''}">${x.v}</span>`).join('');
   }
   function cartaoResultado(r) {
     const quando = new Date(r.em || Date.now()).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });

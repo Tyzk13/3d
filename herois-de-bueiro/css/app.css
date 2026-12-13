@@ -892,3 +892,36 @@ mark { background: color-mix(in srgb, var(--faixa) 45%, transparent); color: inh
 .kido-ciclo-tit { text-align: left; margin: .9rem 0 .4rem; }
 .comp-ent summary .kido-badges { display: inline-flex; margin-left: .5rem; vertical-align: middle; }
 @media (max-width: 560px) { .kido-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kido-ciclos span { font-size: .64rem; } }
+
+/* ---------- Achromatopsia (Ordem Paranormal + suplemento) ---------- */
+.livro-acr { --capa: radial-gradient(circle at 30% 25%, rgba(255,255,255,.10), transparent 45%), repeating-linear-gradient(135deg, rgba(255,255,255,.04) 0 6px, transparent 6px 14px), linear-gradient(165deg, #2a2a2a, #0c0c0c 70%); --tinta: #d9d9d9; }
+.livro-acr .livro-nome { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; font-size: clamp(1.6rem, 4.4vw, 2.2rem); }
+body[data-sistema="acr"] { --faixa: #e6e6e6; --faixa-tinta: #111; --asfalto: #0e0e0e; --concreto: #171717; --concreto-2: #222; --linha: #363636; background-image: none; }
+body[data-sistema="acr"] .faixa-hq { height: 2px; background: repeating-linear-gradient(90deg, #bbb 0 30px, transparent 30px 40px); }
+body[data-sistema="acr"] .logo-tampa { border-color: #ddd; background: radial-gradient(circle, #ddd 0 20%, #0e0e0e 22%); }
+body[data-sistema="acr"] .titulo-hq, body[data-sistema="acr"] .bloco-topo h3, body[data-sistema="acr"] .regras h2, body[data-sistema="acr"] .secao { font-family: 'Special Elite', 'Courier New', monospace; font-weight: 400; letter-spacing: .02em; text-shadow: none; }
+.dado.fora { opacity: .38; filter: grayscale(1); }
+.hexagono.penta .hex-dado { font-size: 24px; }
+.acr-numeros { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin: .4rem 0 .8rem; }
+.acr-numeros div { background: var(--concreto-2); border: 1px solid var(--linha); border-radius: 8px; padding: .4rem .3rem; text-align: center; }
+.acr-numeros small { display: block; font-size: .66rem; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }
+.acr-numeros b { font-size: 1.05rem; }
+.barra-san { background: var(--concreto-2); border: 1px solid var(--linha); border-radius: 8px; padding: .5rem .6rem; }
+.bs-topo { display: flex; align-items: baseline; gap: .3rem; } .bs-topo b { font-size: 1.3rem; }
+.bs-trilho { height: 8px; border-radius: 4px; background: var(--asfalto); overflow: hidden; margin: .35rem 0; }
+.bs-trilho span { display: block; height: 100%; background: linear-gradient(90deg, #6b6bd6, #b3b3ff); }
+.bs-botoes { display: flex; gap: .3rem; flex-wrap: wrap; }
+.acr-per select { min-width: 6.2rem; } .acr-per .mini-num { width: 3.2rem; }
+.acr-per tr.treinada th { color: var(--giz, #fff); } .acr-per tr:not(.treinada) th { opacity: .8; }
+.acr-per th small { opacity: .55; font-size: .68rem; margin-left: .2rem; }
+.comp-btns { display: flex; flex-wrap: wrap; gap: .35rem; margin: .4rem 0 .7rem; }
+.acr-carga { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-bottom: .6rem; }
+.item-sub { display: block; opacity: .7; margin: .1rem 0 .3rem; }
+.comp-classe { border: 1px solid var(--linha); border-radius: 10px; padding: .5rem .8rem; margin: 0 0 .7rem; background: var(--concreto); }
+.comp-classe > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; }
+.comp-classe > summary b { font-size: 1.15rem; }
+.acr-inicio p { margin: 0 0 .7rem; line-height: 1.55; }
+.mini-txt { width: 7rem; }
+.ficha-sel.acr-sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .5rem; }
+.acr-per { table-layout: auto; } .acr-per select { min-width: 0; width: 100%; max-width: 7.5rem; } .acr-per .btn-dado { padding-inline: .35rem; white-space: nowrap; }
+.acr-per th, .acr-per td { padding-inline: .25rem; }

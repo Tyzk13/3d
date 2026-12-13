@@ -156,6 +156,9 @@
   }
 
   const PASSOS = { hb: passosHB, sh: passosSH, op2: passosOP2 };
+  // Livros novos trazem os próprios passos e o próprio Subir de nível (recebem os ajudantes daqui).
+  const AUX = { cartoes, chips, passo, ok, falta, linha, passoIdentidade, pegar, por };
+  const passosDe = (id, sis) => (PASSOS[id] ? PASSOS[id](sis) : sis.passosCriacao(sis, AUX));
 
   // ---------- Subir de nível ----------
   // S&H: lista do livro com o que pode pegar neste nível (requisitos conferidos com a afinidade nova).
@@ -195,6 +198,7 @@
   }
   function nivelPlano(h) {
     const sis = HB.Sistemas.de(h), t = st.nivel.t;
+    if (sis.nivelPlano) return sis.nivelPlano(h, t, AUX);
     if (sis.id === 'hb') return { titulo: 'Ganhar um nível de experiência', itens: [
       `<p>O livro não tem tabela de níveis: o mestre concede pontos. Um nível de experiência custa ${HB.R.CUSTO_NIVEL} pontos.</p>`,
       `<label class="campo"><span>Atributo que sobe um nível</span><select id="nv-attr" data-w="attr" data-re><option value="">Escolha…</option>${HB.R.TODOS.map(a => `<option value="${a}" ${t.attr === a ? 'selected' : ''}>${HB.R.nomeAttr(a)} (agora ${HB.R.NIVEIS[HB.R.derivados(h).niv[a]].nome})</option>`).join('')}</select></label>`],
@@ -244,7 +248,7 @@
   // ---------- Telas ----------
   function telaCriar() {
     const c = st.criar; if (!c) return null;
-    const sis = HB.Sistemas.lista().find(s => s.id === c.sis), passos = PASSOS[c.sis](sis), p = passos[c.passo], v = p.valido(c.h), ultimo = c.passo === passos.length - 1;
+    const sis = HB.Sistemas.lista().find(s => s.id === c.sis), passos = passosDe(c.sis, sis), p = passos[c.passo], v = p.valido(c.h), ultimo = c.passo === passos.length - 1;
     return `<section class="pagina criador" data-wiz="criar">
       <h1 class="titulo-hq">Criação de ${esc(sis.rotulos.personagem)}</h1>
       <p class="sub">Passo ${c.passo + 1} de ${passos.length} · ${c.h.modoCalc === 'manual' ? 'Manual' : 'Automático'} · ${esc(sis.nome)}</p>
@@ -275,13 +279,14 @@
     st.criar = { sis: sis.id, passo: 0, h };
   }
   function limparDependentes(h, campo) {
-    if (campo === 'classe') { h.escolhas.classe = {}; h.escolhas.maestria = ''; }
-    if (campo === 'origem') { h.escolhas.origem = {}; h.elementos = []; }
+    if (h.escolhas && h.sistema !== 'acr' && campo === 'classe') { h.escolhas.classe = {}; h.escolhas.maestria = ''; }
+    if (h.escolhas && h.sistema !== 'acr' && campo === 'origem') { h.escolhas.origem = {}; h.elementos = []; }
     if (campo === 'ocupacao') h.ocupEscolha = '';
     const sis = HB.Sistemas.de(h); if (sis.aoMudarCampo) sis.aoMudarCampo(h, campo);
   }
   function salvarNovo(h) {
     if (h.sistema === 'sh') finalizarSH(h);
+    const sisF = HB.Sistemas.de(h); if (sisF.finalizar) sisF.finalizar(h);
     if (h.modoCalc === 'manual') { const d = HB.Sistemas.de(h).derivados(Object.assign({}, h, { modoCalc: 'auto' })); h.manual = { pvMax: d.pvMax, manaMax: d.manaMax, defesa: d.defesa }; }
     delete h._cri; h.criado = Date.now();
     return S.salvar('herois', h, 0);
@@ -293,12 +298,12 @@
     'cri-passo'(el) { const o = alvo(el), c = el.dataset.f; por(o, c, Math.max(+el.dataset.min, Math.min(+el.dataset.max, ((pegar(o, c) | 0) + +el.dataset.d)))); re(); },
     'cri-voltar'() { st.criar.passo = Math.max(0, st.criar.passo - 1); re(true); },
     'cri-proximo'() {
-      const c = st.criar, sis = HB.Sistemas.lista().find(s => s.id === c.sis), passos = PASSOS[c.sis](sis);
+      const c = st.criar, sis = HB.Sistemas.lista().find(s => s.id === c.sis), passos = passosDe(c.sis, sis);
       if (!passos[c.passo].valido(c.h).ok) return;
       if (c.passo < passos.length - 1) { c.passo++; re(true); return; }
       const h = salvarNovo(c.h); st.criar = null; location.hash = '#heroi-' + h.id; UI.aviso('Ficha criada.', 'info');
     },
-    'cri-pular'() { const h = st.criar.h; h.modoCalc = 'auto'; delete h._cri; const n = S.salvar('herois', h, 0); st.criar = null; location.hash = '#heroi-' + n.id; },
+    'cri-pular'() { const h = st.criar.h; h.modoCalc = 'auto'; delete h._cri; delete h._busca; const n = S.salvar('herois', h, 0); st.criar = null; location.hash = '#heroi-' + n.id; },
     'cri-cancelar'() { UI.confirmar('Cancelar criação', 'Descartar o que foi preenchido até aqui?', 'Descartar', () => { st.criar = null; location.hash = '#herois'; }); },
     'nv-aplicar'(el) {
       const h = S.pegar('herois', el.dataset.id); if (!h) return; const pl = nivelPlano(h); if (!pl.valido().ok) return;
