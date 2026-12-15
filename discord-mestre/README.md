@@ -1,4 +1,4 @@
-# Mestre de Ordem Paranormal para Discord
+# Celbit — mestre de Ordem Paranormal para Discord
 
 Bot que mestra uma mesa de Ordem Paranormal no Discord, em português do Brasil e **com voz**:
 ele narra por texto no canal da mesa e fala no canal de voz. A IA por trás é o Claude (Anthropic).
@@ -11,7 +11,7 @@ ele narra por texto no canal da mesa e fala no canal de voz. A IA por trás é o
 - Guarda a campanha em disco: dá para pausar e continuar outro dia.
 
 ## 1. Criar o bot no Discord
-1. Entre em https://discord.com/developers/applications → **New Application**.
+1. Entre em https://discord.com/developers/applications → **New Application** e dê o nome **Celbit**.
 2. Em **Bot**: clique em **Reset Token** e copie o token. Ative **Message Content Intent**.
 3. Em **General Information**, copie o **Application ID**.
 4. Em **OAuth2 → URL Generator**, marque `bot` e `applications.commands`. Nas permissões, marque

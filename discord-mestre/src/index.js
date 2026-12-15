@@ -113,7 +113,7 @@ async function cmdMesa(i) {
       modo: i.options.getString("modo") || "mundano",
     });
     campanhas.salvar(campanha);
-    await i.reply("🕯️ A mesa foi aberta. O mestre está preparando a cena…\n*Dica: criem as fichas com `/ficha criar`. Mensagens que começam com `//` o mestre ignora.*");
+    await i.reply("🕯️ A mesa foi aberta. Celbit está preparando a cena…\n*Dica: criem as fichas com `/ficha criar`. Mensagens que começam com `//` o mestre ignora.*");
     try {
       await i.channel.sendTyping();
       const r = await rodada(campanha, await primeiraMensagem(campanha));
@@ -228,7 +228,7 @@ async function cmdVoz(i) {
     try {
       await voz.entrar(canal);
       await i.editReply(`🔊 Entrei em **${canal.name}**. Vou narrar em voz alta.`);
-      voz.falar(i.guildId, "Boa noite, agentes. A mesa está pronta.");
+      voz.falar(i.guildId, "Boa noite. Aqui é o Celbit, e a mesa está pronta.");
     } catch (e) {
       console.error(e);
       await i.editReply("Não consegui entrar no canal de voz (confira as permissões Conectar e Falar).");
@@ -259,7 +259,7 @@ bot.on(Events.InteractionCreate, async (i) => {
   }
 });
 
-bot.once(Events.ClientReady, (c) => console.log(`Mestre online como ${c.user.tag}`));
+bot.once(Events.ClientReady, (c) => console.log(`Celbit online como ${c.user.tag}`));
 
 if (!process.env.DISCORD_TOKEN) {
   console.error("Preencha DISCORD_TOKEN no arquivo .env (veja o README).");

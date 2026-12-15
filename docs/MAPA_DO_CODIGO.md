@@ -21,6 +21,16 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
+| `discord-mestre/src/campanha.js` | 104 | 3 KB |
+| `discord-mestre/src/comandos.js` | 90 | 5 KB |
+| `discord-mestre/src/dados.js` | 69 | 2 KB |
+| `discord-mestre/src/index.js` | 269 | 10 KB |
+| `discord-mestre/src/livro.js` | 91 | 3 KB |
+| `discord-mestre/src/mestre.js` | 217 | 8 KB |
+| `discord-mestre/src/prompt.js` | 38 | 4 KB |
+| `discord-mestre/src/registrar.js` | 22 | 1 KB |
+| `discord-mestre/src/voz.js` | 132 | 4 KB |
+| `discord-mestre/test/dados.test.js` | 32 | 1 KB |
 | `index.html` | 42 | 3 KB |
 | `legacy/igreja-3d-site.html` | 620 | 899 KB |
 | `legacy/servidor-sync.js` | 26 | 1 KB |
@@ -92,9 +102,33 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `videos/stories/tempo.js` | 94 | 10 KB |
 | `vite.config.ts` | 39 | 2 KB |
 
-Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKILL.md`, `.claude/skills/videos-historia/SKILL.md`, `CHANGELOG.md`, `CLAUDE.md`, `CREDITS.md`, `README.md`, `capturas/README.md`, `docs/BRIEFING.md`, `docs/HOSPEDAGEM.md`, `docs/NOVO-MAPA.md`, `docs/PROMPT-NOVO-MAPA.md`, `package.json`, `server/package-lock.json`, `server/package.json`, `tools/assets.json`, `tsconfig.json`, `videos/README.md`, `videos/package-lock.json`, `videos/package.json`, `videos/requirements.txt`
+Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKILL.md`, `.claude/skills/videos-historia/SKILL.md`, `CHANGELOG.md`, `CLAUDE.md`, `CREDITS.md`, `README.md`, `capturas/README.md`, `discord-mestre/README.md`, `discord-mestre/livro/LEIA-ME.txt`, `discord-mestre/package-lock.json`, `discord-mestre/package.json`, `discord-mestre/regras/ordem-paranormal-resumo.md`, `docs/BRIEFING.md`, `docs/HOSPEDAGEM.md`, `docs/NOVO-MAPA.md`, `docs/PROMPT-NOVO-MAPA.md`, `package.json`, `server/package-lock.json`, `server/package.json`, `tools/assets.json`, `tsconfig.json`, `videos/README.md`, `videos/package-lock.json`, `videos/package.json`, `videos/requirements.txt`
 
 ## Funções, classes e exports (linha)
+
+### `discord-mestre/src/campanha.js`
+`arquivo` 9 · `carregar` 13 · `salvar` 21 · `apagar` 29 · `nova` 33 · `fichaPadrao` 46 · `statusIniciais` 73 · `resumoFicha` 91
+
+### `discord-mestre/src/comandos.js`
+`atributo` 4 · `COMANDOS` 7
+
+### `discord-mestre/src/dados.js`
+`d` 5 · `rolarExpressao` 13 · `testeAtributo` 48
+
+### `discord-mestre/src/index.js`
+`dividir` 25 · `enviarNarracao` 39 · `erroAmigavel` 45 · `enfileirar` 56 · `processar` 64 · `cmdMesa` 101 · `cmdFicha` 155 · `cmdRolar` 199 · `cmdTeste` 208 · `cmdVoz` 222
+
+### `discord-mestre/src/livro.js`
+`lerTextos` 17 · `hashArquivo` 26 · `blocosDeReferencia` 34 · `listarMaterial` 84
+
+### `discord-mestre/src/mestre.js`
+`acharFicha` 70 · `limitar` 77 · `executar` 81 · `primeiraMensagem` 134 · `rodada` 159
+
+### `discord-mestre/src/prompt.js`
+`SISTEMA` 2
+
+### `discord-mestre/src/voz.js`
+`escaparXml` 21 · `textoParaFala` 26 · `pedacos` 40 · `sintetizar` 55 · `entrar` 65 · `sair` 81 · `estaNaVoz` 86 · `tocarFila` 90 · `falar` 117 · `calar` 126
 
 ### `legacy/igreja-3d-site.html`
 `fit` 82 · `mat` 87 · `box` 88 · `cyl` 89 · `jit` 90 · `tex` 91 · `cl` 92 · `sm` 106 · `glass` 107 · `arch` 111 · `inst` 112 · `updEnv` 118 · `setTime` 132 · `buildIgreja` 139 · `haloT` 141 · `halo` 142 · `flat` 149 · `step` 177 · `pewM` 203 · `lace` 246 · `veil` 248 · `roofG` 280 · `car` 282 · `bench` 290 · `dead` 300 · `aoT` 312 · `mistT` 321 · `buildCampo` 352 · `K` 381 · `sizeT` 384 · `placeT` 385 · `makeToken` 389 · `dropT` 399 · `selT` 400 · `setTarget` 401 · `loadMap` 404 · `onPos` 419 · `onChar` 420 · `save` 421 · `netDb` 422 · `netWs` 429 · `snd` 430 · `open` 431 · `wk` 440 · `setM` 443 · `freeSpot` 444 · `end` 455 · `cutBg` 463 · `push` 464 · `prep` 467 · `spawn` 470 · `addChar` 471 · `resz` 475 · `focusT` 487 · `placeWalkCam` 494 · `togV` 495 · `startWalk` 496 · `setWalk` 500 · `walkStep` 502 · `jmove` 515 · `jend` 517 · `fillAreas` 521 · `xcalc` 522 · `xinfo` 523 · `xrender` 524 · `dl` 532 · `setC` 540 · `haloG` 545 · `dressSite` 546 · `fl2` 547 · `mt` 563 · `loadScript` 568 · `buildGlb` 569 · `importGlb` 590 · `importHdr` 595 · `noHdr` 600

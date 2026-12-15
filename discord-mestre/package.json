@@ -1,7 +1,7 @@
 {
   "name": "discord-mestre",
   "version": "1.0.0",
-  "description": "Bot de Discord que mestra mesas de RPG no estilo Ordem Paranormal usando o Claude",
+  "description": "Celbit: bot de Discord que mestra mesas de RPG no estilo Ordem Paranormal usando o Claude",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
