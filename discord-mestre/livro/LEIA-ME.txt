@@ -1,0 +1,5 @@
+Coloque aqui o material de vocês (os arquivos desta pasta não vão para o git):
+- o livro de regras de Ordem Paranormal em PDF;
+- o PDF ou texto da aventura que vocês querem jogar.
+O mestre lê tudo o que estiver aqui quando uma campanha começa (/mesa iniciar).
+Arquivos aceitos: .pdf, .txt, .md

@@ -1,0 +1,24 @@
+{
+  "name": "discord-mestre",
+  "version": "1.0.0",
+  "description": "Bot de Discord que mestra mesas de RPG no estilo Ordem Paranormal usando o Claude",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "registrar": "node src/registrar.js",
+    "start": "node src/index.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@discordjs/voice": "^0.19.2",
+    "discord.js": "^14.28.1",
+    "dotenv": "^16.4.5",
+    "ffmpeg-static": "^5.3.0",
+    "msedge-tts": "^2.1.1",
+    "opusscript": "^0.0.8"
+  }
+}
