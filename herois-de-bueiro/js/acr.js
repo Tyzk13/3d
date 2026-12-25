@@ -116,13 +116,65 @@
   }
   const critDe = c => { const s = String(c || 'x2'), m = s.match(/^(\d+)/), x = s.match(/x(\d)/i); return { margem: m ? +m[1] : 20, mult: x ? +x[1] : 2 }; };
 
+  // ---------- Modificações e maldições presas na arma ----------
+  // Cada ataque guarda extras: [{ nome, el? }]. Só entra no cálculo o que vale sempre; o que custa PE ou depende da situação fica no texto.
+  const EXTRAS = A.MODS_ARMA.map(m => ({ n: m.n, t: m.t, f: m.f, para: m.para, mun: /^(munição|bateria)/i.test(m.para) }))
+    .concat(A.MALDICOES.filter(m => m.para === 'Arma').map(m => ({ n: m.n, t: m.t, f: m.f, el: m.el, mald: true })));
+  const EFEITO = {
+    'Certeira': { atq: 2 }, 'Cruel': { dano: 2 }, 'Perigosa': { margem: 2 }, 'Alongada': { atq: 2 }, 'Mira Laser': { margem: 2 }, 'Calibre Grosso': { dado: 1 },
+    'Dum Dum': { mult: 1 }, 'Explosiva': { mais: '2d6' }, 'Afiada': { dado: 1 }, 'Massiva': { mult: 1, esp: 1 }, 'Discreta': { esp: -1 }, 'Serrilhada': { dano: 5 }, 'Fragmentada': { mais: '2d4' },
+    'Erosiva': { mais: '1d8' }, 'Lancinante': { vezes: '1d8' }, 'Predadora': { dobra: true }, 'Reescrevedora': { mais: '2d6' }, 'Incandescente': { mais: '1d6' }, 'Tempestuosa': { mais: '1d6' },
+    'Necrozada': { mais: '2d8' }, 'Corrompida': { mais: '1d10' }, 'Leitora': { q: -1 }, 'Áurea': { atq: 5, per: 'ocultismo' },
+    'Inflexível': o => ({ atq: val(o, 'INT'), mais: val(o, 'INT') > 1 ? Math.floor(val(o, 'INT') / 2) + 'd6' : '' }),
+  };
+  const extraDe = nome => EXTRAS.find(x => x.n === nome);
+  const efeitoDe = (o, nome) => { const e = EFEITO[String(nome).replace(' (Achromatopsia)', '')]; return typeof e === 'function' ? e(o) : e || {}; };
+  // Quanto a categoria sobe: +I por modificação; maldições: a primeira +II e as outras +I. Munição modificada não muda a arma.
+  const catExtra = xs => { const es = (xs || []).map(x => extraDe(x.nome)).filter(Boolean), m = es.filter(e => e.mald).length; return es.filter(e => !e.mald && !e.mun).length + (m ? m + 1 : 0); };
+  const elExtra = x => { const e = extraDe(x.nome) || {}; return e.mald ? (e.el === 'Varia' ? x.el || '' : e.el) : ''; };
+  const NEUTRO = { Sangue: 'Energia', Energia: 'Sangue', Morte: 'Conhecimento', Conhecimento: 'Morte' };
+  const combinam = (a, b) => !a || !b || a === b || a === 'Medo' || b === 'Medo' || NEUTRO[a] === b;
+  const conflito = xs => { const es = (xs || []).map(elExtra).filter(Boolean); for (const a of es) for (const b of es) if (!combinam(a, b)) return [a, b]; return null; };
+  function serveNaArma(e, a) {
+    if (e.mald) return true;
+    const p = e.para.toLowerCase(), arma = acharPor(A.ARMAS, a.nome) || {}, tipo = a.tipo || 'corpo';
+    if (/bateria/.test(p)) return /eletrônic/i.test(arma.t || '');
+    if (/todas|qualquer/.test(p)) return true;
+    if (tipo === 'fogo') return /fogo|muniç/.test(p);
+    if (tipo === 'disparo') return /disparo|besta/.test(p) || p === 'munição' || /, munição/.test(p);
+    if (tipo === 'arremesso') return /arremesso/.test(p);
+    return /corpo/.test(p) || (p === 'arremesso' && /arremess/i.test(arma.t || '') && !/Achromatopsia/.test(e.n));
+  }
+  const maisDado = (expr, n) => (n ? String(expr).replace(/(\d*)\s*d\s*(\d+)/i, (m, q, l) => (+(q || 1) + n) + 'd' + l) : expr);
+  // Ao mudar os extras, a categoria e os espaços da mesma arma no inventário acompanham.
+  function ajustarInventario(o, a, antes) {
+    const it = acharPor((o.inventario || []).map(x => ({ n: x.nome, x })), a.nome); if (!it) return;
+    const esp = xs => (xs || []).reduce((q, x) => q + (efeitoDe(o, x.nome).esp | 0), 0), dc = catExtra(a.extras) - catExtra(antes), de = esp(a.extras) - esp(antes);
+    if (dc && /^\d*$/.test(String(it.x.cat == null ? '' : it.x.cat))) it.x.cat = Math.max(0, (it.x.cat | 0) + dc);
+    if (de) it.x.esp = (it.x.esp == null ? 1 : +it.x.esp || 0) + de;
+  }
+  function blocoExtras(a, i) {
+    const xs = a.extras || [], arma = acharPor(A.ARMAS, a.nome), cat = arma ? (arma.cat | 0) + catExtra(xs) : null, ruim = conflito(xs);
+    return `<div class="acr-extras"><h4>Modificações e maldições ${xs.length && cat != null ? `<small>categoria ${['0', 'I', 'II', 'III', 'IV'][cat] || cat + ' (passa de IV)'}</small>` : ''}</h4>
+      ${xs.map((x, j) => { const e = extraDe(x.nome) || { t: '' }; return `<div class="acr-extra"><details><summary>${esc(x.nome)}<small>${e.mald ? 'Maldição · ' + esc(elExtra(x) || 'escolha o elemento') : 'Modificação' + (e.mun ? ' · munição' : '')}</small></summary><p>${esc(e.t)}</p></details>
+        ${e.el === 'Varia' || x.nome === 'Antielemento' ? `<select id="ax-e-${i}-${j}" data-f="ataques.${i}.extras.${j}.el" data-re aria-label="Elemento de ${esc(x.nome)}">${opcoes([['', 'Elemento…']].concat(Object.keys(NEUTRO).map(k => [k, k])), x.el || '')}</select>` : ''}
+        <button type="button" class="icone" data-act="acr-extra-tirar" data-i="${i}" data-j="${j}" aria-label="Tirar ${esc(x.nome)}">✕</button></div>`; }).join('')}
+      ${ruim ? `<p class="regra">Atenção: ${ruim[0]} e ${ruim[1]} não combinam na mesma arma. Uma maldição anula a outra.</p>` : ''}
+      <button type="button" class="btn pequeno" data-act="acr-extra" data-i="${i}">Colocar modificação ou maldição</button></div>`;
+  }
   const ehVilao = o => o.vd !== undefined || !!o.base || o.categoria !== undefined;
   function ataquesDe(o) {
     if (ehVilao(o)) return (o.ataques || []).map(a => { const t = parseTeste(a.teste); return { nome: a.nome || 'Ataque', q: t.q, b: t.b, dano: a.dano || '1d6', bd: 0, crit: critDe(a.crit), obs: a.obs || '' }; });
     return (o.ataques || []).map(a => {
       const attr = a.attr || 'FOR', somaAttr = a.tipo === 'corpo' || a.tipo === 'arremesso';
-      return { nome: a.nome || 'Ataque', q: val(o, attr), b: bonusPer(o, a.pericia || 'luta') + (a.bonus | 0), dano: a.dano || '1d6', bd: (a.danoBonus | 0) + (somaAttr ? val(o, a.tipo === 'arremesso' ? 'FOR' : attr) : 0),
-        crit: critDe(a.crit), obs: [a.tipoDano, a.obs].filter(Boolean).join(' · '), attr, pericia: a.pericia || 'luta' };
+      const xs = a.extras || [], ef = xs.map(x => efeitoDe(o, x.nome)), soma = k => ef.reduce((q, e) => q + (e[k] | 0), 0), crit = critDe(a.crit);
+      const per = (ef.find(e => e.per) || {}).per || a.pericia || 'luta';
+      // base multiplica no crítico; mais (dados extras) não multiplica.
+      const base = [maisDado(a.dano || '1d6', soma('dado'))].concat(ef.map(e => e.vezes)).filter(Boolean).join(' + '), mais = ef.map(e => e.mais).filter(Boolean).join(' + ');
+      if (ef.some(e => e.dobra)) crit.margem = 21 - (21 - crit.margem) * 2;
+      crit.margem = Math.max(2, crit.margem - soma('margem')); crit.mult += soma('mult');
+      return { nome: a.nome || 'Ataque', q: Math.max(0, val(o, attr) + soma('q')), b: bonusPer(o, per) + (a.bonus | 0) + soma('atq'), dano: base + (mais ? ' + ' + mais : ''), base, mais, bd: (a.danoBonus | 0) + soma('dano') + (somaAttr ? val(o, a.tipo === 'arremesso' ? 'FOR' : attr) : 0),
+        crit, obs: [a.tipoDano, a.obs, xs.map(x => x.nome + (elExtra(x) ? ' (' + elExtra(x) + ')' : '')).join(', ')].filter(Boolean).join(' · '), attr, pericia: per };
     });
   }
   function teste(o, id, opts = {}) {
@@ -141,8 +193,9 @@
     const a = ataquesDe(o)[i]; if (!a) return null;
     const r = rolarD20(a.q, a.b, o.nome || '', a.nome, a.obs); r.tipo = 'ataque';
     const crit = r.nat >= a.crit.margem; if (crit) r.critico = true;
-    const d = rolarDano(a.dano, crit ? a.crit.mult : 1);
-    r.dano = { formula: a.dano + (crit ? ' (dados x' + a.crit.mult + ')' : '') + (a.bd ? ' + ' + a.bd : ''), dados: d.dados, total: Math.max(0, d.total + a.bd) };
+    const d = rolarDano(a.base || a.dano, crit ? a.crit.mult : 1);
+    if (a.mais) { const e = rolarDano(a.mais, 1); d.dados = d.dados.concat(e.dados); d.total += e.total; }
+    r.dano = { formula: (a.base || a.dano) + (crit ? ' (dados x' + a.crit.mult + ')' : '') + (a.mais ? ' + ' + a.mais : '') + (a.bd ? ' + ' + a.bd : ''), dados: d.dados, total: Math.max(0, d.total + a.bd) };
     if (opts.alvoDef != null) { r.alvoDef = opts.alvoDef; r.acertou = r.total >= opts.alvoDef; r.rotuloAlvo = 'Def'; }
     return r;
   }
@@ -288,6 +341,7 @@
             <label class="campo mini"><span>+ Ataque</span><input id="aa-b-${i}" type="number" data-f="ataques.${i}.bonus" data-re value="${a.bonus | 0}"></label>
             <label class="campo mini"><span>+ Dano</span><input id="aa-db-${i}" type="number" data-f="ataques.${i}.danoBonus" data-re value="${a.danoBonus | 0}"></label></div>
           <div class="ataque-resumo"><span><small>Teste</small> ${atq[i].q}d20 + ${atq[i].b}</span><span><small>Dano</small> ${esc(atq[i].dano)}${atq[i].bd ? ' + ' + atq[i].bd : ''}</span><span><small>Crítico</small> ${atq[i].crit.margem}${atq[i].crit.margem < 20 ? '–20' : ''} / x${atq[i].crit.mult}</span></div>
+          ${blocoExtras(a, i)}
           <input id="aa-o-${i}" data-f="ataques.${i}.obs" value="${esc(a.obs || '')}" placeholder="Alcance, munição, efeito…">`)}
         <p class="dica">Ataque: atributo em d20 (fica o maior) + perícia; acerta com resultado ≥ Defesa. No crítico (dado natural dentro da margem), os dados de dano são multiplicados. Ataque Especial e outros bônus vão em “+ Ataque”/“+ Dano”.</p>`;
     }
@@ -309,7 +363,7 @@
       return `<div class="acr-carga"><label class="campo mini"><span>Defesa da proteção</span><input id="a-protdef" type="number" data-f="protDef" data-re value="${h.protDef | 0}"></label><span>Carga <b>${esp}</b> / ${cap} espaços</span>${d.mund ? '' : h.prog === 'OP' ? `<label class="campo mini"><span>Prestígio (PP)</span><input id="a-pp" type="number" data-f="pp" data-re value="${h.pp | 0}"></label><span>Patente: <b>${patenteDe(h)}</b> · crédito ${patOP(h)[3]} · itens por missão: ${patOP(h)[2].map((q, i) => ['I', 'II', 'III', 'IV'][i] + ' <b>' + q + '</b>').join(' · ')}</span>` : `<span>Patente: <b>${patente(h.nex | 0)}</b></span>`}</div>
         ${lista(h, 'inventario', 'Novo item', (x, i) => `<div class="item-topo"><input id="ai-n-${i}" class="item-nome" data-f="inventario.${i}.nome" value="${esc(x.nome || '')}" placeholder="Item">
           <label class="campo mini"><span>Cat.</span><input id="ai-c-${i}" data-f="inventario.${i}.cat" value="${esc(x.cat == null ? '' : x.cat)}"></label><label class="campo mini"><span>Esp.</span><input id="ai-e-${i}" type="number" step="0.5" data-f="inventario.${i}.esp" data-re value="${x.esp == null ? 1 : x.esp}"></label><label class="campo mini"><span>Qtd</span><input id="ai-q-${i}" type="number" data-f="inventario.${i}.qtd" data-re value="${x.qtd == null ? 1 : x.qtd}"></label></div>
-          ${descLivro(acharPor(A.ARMAS, x.nome))}<textarea id="ai-d-${i}" rows="2" data-f="inventario.${i}.desc" placeholder="Efeito, maldições, modificações…">${esc(x.desc || '')}</textarea>`, 'Carga: 5 espaços por ponto de Força (2 com Força 0).', `<div class="comp-btns">${botaoLivro('itens', 'Equipamento, proteções e itens amaldiçoados')}${botaoLivro('armas', 'Armas')}${botaoLivro('mods', 'Modificações e maldições')}</div>`)}`;
+          ${descLivro(acharPor(A.ARMAS, x.nome))}${(q => (q && (q.a.extras || []).length ? `<p class="item-desc"><b>Na arma:</b> ${esc(q.a.extras.map(e => e.nome).join(', '))}.</p>` : ''))(acharPor((h.ataques || []).map(a => ({ n: a.nome, a })), x.nome))}<textarea id="ai-d-${i}" rows="2" data-f="inventario.${i}.desc" placeholder="Efeito, maldições, modificações…">${esc(x.desc || '')}</textarea>`, 'Carga: 5 espaços por ponto de Força (2 com Força 0).', `<div class="comp-btns">${botaoLivro('itens', 'Equipamento, proteções e itens amaldiçoados')}${botaoLivro('armas', 'Armas')}${botaoLivro('mods', 'Modificações e maldições')}</div>`)}`;
     }
     return [['aparencia', 'Aparência', 3], ['personalidade', 'Personalidade', 3], ['historia', 'História', 5], ['objetivo', 'Objetivo', 2], ['notas', 'Anotações', 3]]
       .map(([k, n, r]) => `<label class="campo"><span>${n}</span><textarea id="ap-${k}" rows="${r}" data-f="pessoal.${k}">${esc((h.pessoal || {})[k] || '')}</textarea></label>`).join('');
@@ -354,23 +408,26 @@
       .concat(A.MODS_EXPLOSIVO.map(m => inv('Modificação: ' + m.n, 'Explosivo', m.t, '+I', 0))).concat(A.MALDICOES.map(m => inv('Maldição: ' + m.n, 'Maldição de ' + m.para + ' · ' + m.el, m.t, '+II', 0, m.f)));
     return [];
   }
-  const TIT = { poderes: 'Poderes da classe', trilha: 'Habilidades de classe e trilha', paranormais: 'Poderes paranormais', narrativas: 'Habilidades narrativas', origens: 'Poderes de origem', rituais: 'Rituais', armas: 'Armas', itens: 'Equipamento e itens', mods: 'Modificações e maldições' };
+  const TIT = { extras: 'Modificações e maldições', poderes: 'Poderes da classe', trilha: 'Habilidades de classe e trilha', paranormais: 'Poderes paranormais', narrativas: 'Habilidades narrativas', origens: 'Poderes de origem', rituais: 'Rituais', armas: 'Armas', itens: 'Equipamento e itens', mods: 'Modificações e maldições' };
   // Filtro de rituais (círculo e elemento), igual no compêndio, no seletor da ficha, ao subir e ao criar.
   // attrs(campo, valor) devolve os data-* do botão em cada tela.
   const chipsRit = (campo, atual, attrs, max) => `<div class="filtros filtro-rit" role="group" aria-label="${campo === 'c' ? 'Filtrar por círculo' : 'Filtrar por elemento'}">${(campo === 'c' ? [['', 'Todos os círculos']].concat([1, 2, 3, 4].filter(n => n <= (max || 4)).map(n => [String(n), n + 'º círculo'])) : [['', 'Todos os elementos']].concat(['Conhecimento', 'Energia', 'Morte', 'Sangue', 'Medo'].map(e => [e, e])))
     .map(([v, n]) => `<button type="button" class="chip ${String(atual || '') === v ? 'on' : ''}" aria-pressed="${String(atual || '') === v}" ${attrs(campo, v)}>${n}</button>`).join('')}</div>`;
   const passaRit = (r, c, el) => (!c || r.c === +c) && (!el || r.el.includes(el));
-  function seletor(dest, h, pronto) {
-    const itens = itensDe(dest, h), fontes = Object.keys(A.FONTES).filter(k => itens.some(e => e.f === k)); let fonte = '';
+  function seletor(dest, h, pronto, op = {}) {
+    let grupo = '';
+    const itens = op.itens || itensDe(dest, h), fontes = Object.keys(A.FONTES).filter(k => itens.some(e => e.f === k)); let fonte = '';
     const fr = { c: '', el: '' }, chR = k => chipsRit(k, fr[k], (c, v) => `data-fr="${c}" data-v="${v}"`);
-    const listar = f => itens.map((e, i) => ({ e, i })).filter(({ e }) => (!fonte || (e.f || 'Acr') === fonte) && (!e.rit || passaRit(e.rit, fr.c, fr.el))).filter(({ e }) => !f || (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(f))
+    const listar = f => itens.map((e, i) => ({ e, i })).filter(({ e }) => (!fonte || (e.f || 'Acr') === fonte) && (!e.rit || passaRit(e.rit, fr.c, fr.el)) && (!grupo || e.gr === grupo)).filter(({ e }) => !f || (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(f))
       .map(({ e, i }) => `<div class="comp-item"><div><b>${esc(e.n)}</b><small>${esc(comFonte(e.s, e))}</small>${e.html || `<p>${esc(e.t.length > 260 ? e.t.slice(0, 260) + '…' : e.t)}</p>`}</div><button type="button" class="btn pequeno primario" data-comp="${i}">Adicionar</button></div>`).join('') || '<p class="vazio">Nada encontrado.</p>';
-    const j = UI.janela('Adicionar do livro: ' + TIT[dest], `<label class="campo"><span>Buscar</span><input id="comp-busca" placeholder="nome, efeito, palavra…" maxlength="60"></label>${fontes.length > 1 ? `<div class="filtros">${[['', 'Todos os livros']].concat(fontes.map(k => [k, A.FONTES[k]])).map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'on'}" data-fonte="${k}">${esc(n)}</button>`).join('')}</div>` : ''}${dest === 'rituais' ? chR('c') + chR('el') : ''}<div class="comp-lista" id="comp-lista">${listar('')}</div>`, [{ rotulo: 'Fechar', acao: f => f() }]);
+    const j = UI.janela(op.titulo || 'Adicionar do livro: ' + TIT[dest], `<label class="campo"><span>Buscar</span><input id="comp-busca" placeholder="nome, efeito, palavra…" maxlength="60"></label>${fontes.length > 1 ? `<div class="filtros">${[['', 'Todos os livros']].concat(fontes.map(k => [k, A.FONTES[k]])).map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'on'}" data-fonte="${k}">${esc(n)}</button>`).join('')}</div>` : ''}${dest === 'rituais' ? chR('c') + chR('el') : ''}${op.grupos ? `<div class="filtros filtro-rit" role="group" aria-label="Filtrar por tipo">${[['', 'Tudo']].concat(op.grupos.map(g => [g, g])).map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'on'}" data-gr="${esc(k)}">${esc(n)}</button>`).join('')}</div>` : ''}<div class="comp-lista" id="comp-lista">${listar('')}</div>`, [{ rotulo: 'Fechar', acao: f => f() }]);
     j.classList.add('larga');
     const inp = j.querySelector('#comp-busca');
     inp.addEventListener('input', () => { j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
     j.addEventListener('click', ev => { const q = ev.target.closest('[data-fr]'); if (!q) return; ev.stopPropagation(); fr[q.dataset.fr] = q.dataset.v;
       q.parentNode.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === q); x.setAttribute('aria-pressed', x === q); }); j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
+    j.addEventListener('click', ev => { const q = ev.target.closest('[data-gr]'); if (!q) return; ev.stopPropagation(); grupo = q.dataset.gr;
+      j.querySelectorAll('[data-gr]').forEach(x => x.classList.toggle('on', x === q)); j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
     j.addEventListener('click', ev => { const q = ev.target.closest('[data-fonte]'); if (!q) return; ev.stopPropagation(); fonte = q.dataset.fonte;
       j.querySelectorAll('[data-fonte]').forEach(x => x.classList.toggle('on', x === q)); j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
     j.addEventListener('click', ev => { const b = ev.target.closest('[data-comp]'); if (!b) return; ev.stopPropagation(); pronto(itens[+b.dataset.comp]); b.textContent = 'Adicionado ✓'; b.disabled = true; });
@@ -385,6 +442,19 @@
     'acr-livro'(el) {
       const x = docDe(el); if (!x || el.closest('.leitura')) return;
       seletor(el.dataset.dest, x.o, e => { const extra = e.add(x.o); S.salvar(x.col, x.o, 200); render(); UI.aviso(e.n + ' adicionado.' + (typeof extra === 'string' ? extra : ''), 'info'); });
+    },
+    'acr-extra'(el) {
+      const x = docDe(el); if (!x || el.closest('.leitura')) return; const i = +el.dataset.i, a = (x.o.ataques || [])[i]; if (!a) return;
+      const itens = EXTRAS.filter(e => serveNaArma(e, a) && !(a.extras || []).some(y => y.nome === e.n)).map(e => ({ n: e.n, f: e.f, t: e.t, gr: e.mald ? (e.el === 'Varia' ? 'Qualquer elemento' : e.el) : 'Modificações', s: e.mald ? 'Maldição · ' + (e.el === 'Varia' ? 'elemento à escolha' : e.el) : 'Modificação · ' + e.para }));
+      seletor('extras', x.o, e => {
+        const y = docDe(el) || x, b = (y.o.ataques || [])[i]; if (!b) return; const antes = (b.extras || []).slice();
+        b.extras = antes.concat({ nome: e.n }); ajustarInventario(y.o, b, antes); S.salvar(y.col, y.o, 200); render(); const c = conflito(b.extras);
+        UI.aviso(`${e.n} colocada em ${b.nome || 'ataque'}.` + (c ? ` Atenção: ${c[0]} e ${c[1]} não combinam.` : ''), 'info');
+      }, { itens, titulo: 'Modificar: ' + (a.nome || 'ataque'), grupos: ['Modificações', 'Conhecimento', 'Energia', 'Morte', 'Sangue', 'Medo', 'Qualquer elemento'].filter(g => itens.some(e => e.gr === g)) });
+    },
+    'acr-extra-tirar'(el) {
+      const x = docDe(el); if (!x || el.closest('.leitura')) return; const a = (x.o.ataques || [])[+el.dataset.i]; if (!a || !a.extras) return;
+      const antes = a.extras.slice(); a.extras = antes.filter((y, j) => j !== +el.dataset.j); ajustarInventario(x.o, a, antes); S.salvar(x.col, x.o, 200); render();
     },
     'acr-expor'(el) { const x = docDe(el); if (!x || el.closest('.leitura')) return; const m = expor(x.o, +el.dataset.q); S.salvar(x.col, x.o, 200); render(); UI.aviso(m, 'info'); },
     'acr-san'(el) { const x = docDe(el); if (!x) return; const d = derivados(x.o); x.o.san = Math.max(0, Math.min(d.sanMax, sanAtual(x.o, d) + +el.dataset.d)); S.salvar(x.col, x.o, 200); render(); },

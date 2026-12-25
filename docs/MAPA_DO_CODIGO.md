@@ -29,7 +29,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
-| `herois-de-bueiro/css/app.css` | 954 | 81 KB |
+| `herois-de-bueiro/css/app.css` | 963 | 81 KB |
 | `herois-de-bueiro/gerar-index-unico.py` | 69 | 5 KB |
 | `herois-de-bueiro/index.html` | 60 | 3 KB |
 | `herois-de-bueiro/js/acr-classes.js` | 324 | 71 KB |
@@ -37,7 +37,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/acr-dados2.js` | 109 | 20 KB |
 | `herois-de-bueiro/js/acr-dados3.js` | 254 | 50 KB |
 | `herois-de-bueiro/js/acr-dados4.js` | 193 | 32 KB |
-| `herois-de-bueiro/js/acr.js` | 768 | 102 KB |
+| `herois-de-bueiro/js/acr.js` | 838 | 110 KB |
 | `herois-de-bueiro/js/app.js` | 751 | 58 KB |
 | `herois-de-bueiro/js/auth.js` | 125 | 7 KB |
 | `herois-de-bueiro/js/criador.js` | 322 | 39 KB |
@@ -50,6 +50,7 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 | `herois-de-bueiro/js/op-dados2.js` | 152 | 21 KB |
 | `herois-de-bueiro/js/op-dados3.js` | 188 | 31 KB |
 | `herois-de-bueiro/js/op-dados4.js` | 276 | 36 KB |
+| `herois-de-bueiro/js/op-descricoes.js` | 369 | 29 KB |
 | `herois-de-bueiro/js/op-origens.js` | 117 | 13 KB |
 | `herois-de-bueiro/js/op2.js` | 373 | 42 KB |
 | `herois-de-bueiro/js/permissoes.js` | 47 | 2 KB |
@@ -162,7 +163,7 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `M` 6 · `atk` 150
 
 ### `herois-de-bueiro/js/acr.js`
-`dTxt` 14 · `val` 15 · `cls` 18 · `origem` 20 · `ehMundano` 21 · `opcoesLivro` 23 · `fonteDe` 24 · `rotNivel` 25 · `nexIdx` 26 · `grau` 27 · `bonusPer` 28 · `sep` 31 · `expo` 32 · `nivelDe` 33 · `degrau` 34 · `emNivel` 35 · `expor` 55 · `ganhoRitual` 60 · `painelExpo` 61 · `proxNex` 70 · `perDaOrigem` 72 · `derivados` 73 · `sanAtual` 90 · `pvAtual` 91 · `peAtual` 92 · `rolarD20` 96 · `parseTeste` 105 · `rolarDano` 107 · `critDe` 117 · `ehVilao` 119 · `ataquesDe` 120 · `teste` 128 · `ataque` 140 · `combatente` 149 · `novoPersonagem` 166 · `patente` 171 · `patOP` 174 · `patenteDe` 175 · `nomeClasse` 176 · `pentagono` 178 · `passo` 187 · `opcoes` 188 · `botaoLivro` 189 · `bonusBarra` 190 · `san` 195 · `pendencias` 201 · `ficha` 214 · `lista` 270 · `abaFicha` 276 · `textoArma` 319 · `porReq` 320 · `regraRit` 322 · `semAc` 323 · `acharPor` 324 · `descLivro` 325 · `corpoRit` 326 · `corpoArma` 327 · `cartasRit` 329 · `itensDe` 332 · `hab` 334 · `rq` 335 · `inv` 345 · `chipsRit` 360 · `passaRit` 362 · `seletor` 363 · `listar` 366 · `passosCriacao` 410 · `cri` 412 · `fixasDe` 413 · `doOrig` 414 · `livresMax` 415 · `finalizar` 463 · `add` 467 · `planoSobrevivente` 483 · `add` 499 · `nivelPlano` 515 · `opPod` 544 · `gruposPod` 545 · `add` 570 · `progressao` 588 · `novoVilao` 609 · `viloes` 610 · `listaViloes` 611 · `paginaViloes` 619 · `fichaVilao` 623 · `txt` 625 · `num` 626 · `marca` 649 · `ent` 650 · `V` 652 · `VC` 653 · `todasEntradas` 660 · `secaoHTML` 674 · `blocoClasse` 675 · `tabela` 677 · `grupos` 678 · `paginaCompendio` 707 · `regras` 721 · `tabelaClasses` 732 · `novoItem()` 746 · `aoMudarCampo()` 753
+`dTxt` 14 · `val` 15 · `cls` 18 · `origem` 20 · `ehMundano` 21 · `opcoesLivro` 23 · `fonteDe` 24 · `rotNivel` 25 · `nexIdx` 26 · `grau` 27 · `bonusPer` 28 · `sep` 31 · `expo` 32 · `nivelDe` 33 · `degrau` 34 · `emNivel` 35 · `expor` 55 · `ganhoRitual` 60 · `painelExpo` 61 · `proxNex` 70 · `perDaOrigem` 72 · `derivados` 73 · `sanAtual` 90 · `pvAtual` 91 · `peAtual` 92 · `rolarD20` 96 · `parseTeste` 105 · `rolarDano` 107 · `critDe` 117 · `extraDe` 130 · `efeitoDe` 131 · `catExtra` 133 · `elExtra` 134 · `combinam` 136 · `conflito` 137 · `serveNaArma` 138 · `maisDado` 148 · `ajustarInventario` 150 · `esp` 152 · `blocoExtras` 156 · `ehVilao` 165 · `ataquesDe` 166 · `teste` 180 · `ataque` 192 · `combatente` 202 · `novoPersonagem` 219 · `patente` 224 · `patOP` 227 · `patenteDe` 228 · `nomeClasse` 229 · `pentagono` 231 · `passo` 240 · `opcoes` 241 · `botaoLivro` 242 · `bonusBarra` 243 · `san` 248 · `pendencias` 254 · `ficha` 267 · `lista` 323 · `abaFicha` 329 · `textoArma` 373 · `porReq` 374 · `regraRit` 376 · `semAc` 377 · `acharPor` 378 · `descLivro` 379 · `corpoRit` 380 · `corpoArma` 381 · `cartasRit` 383 · `itensDe` 386 · `hab` 388 · `rq` 389 · `inv` 399 · `chipsRit` 414 · `passaRit` 416 · `seletor` 417 · `listar` 421 · `passosCriacao` 480 · `cri` 482 · `fixasDe` 483 · `doOrig` 484 · `livresMax` 485 · `finalizar` 533 · `add` 537 · `planoSobrevivente` 553 · `add` 569 · `nivelPlano` 585 · `opPod` 614 · `gruposPod` 615 · `add` 640 · `progressao` 658 · `novoVilao` 679 · `viloes` 680 · `listaViloes` 681 · `paginaViloes` 689 · `fichaVilao` 693 · `txt` 695 · `num` 696 · `marca` 719 · `ent` 720 · `V` 722 · `VC` 723 · `todasEntradas` 730 · `secaoHTML` 744 · `blocoClasse` 745 · `tabela` 747 · `grupos` 748 · `paginaCompendio` 777 · `regras` 791 · `tabelaClasses` 802 · `novoItem()` 816 · `aoMudarCampo()` 823
 
 ### `herois-de-bueiro/js/app.js`
 `raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 559 · `ligar` 588 · `gravarCampo` 640 · `aoMudarRemoto` 655 · `backup` 662 · `entrarNa` 689 · `erroLogin` 694 · `desenharTopo` 708 · `desenharConta` 717 · `carregarNomes` 728 · `depoisDoLogin` 736 · `iniciar` 738
@@ -196,6 +197,9 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 
 ### `herois-de-bueiro/js/op-dados4.js`
 `reg` 78
+
+### `herois-de-bueiro/js/op-descricoes.js`
+`ler` 364
 
 ### `herois-de-bueiro/js/op2.js`
 `dado` 6 · `ate` 46 · `passoAttr` 49 · `periciaEf` 50 · `derivados` 57 · `rolarD` 73 · `testeSoma` 75 · `ehVilao` 91 · `ataquesDe` 92 · `teste` 101 · `idxPericia` 109 · `ataque` 110 · `combatente` 119 · `novoPersonagem` 136 · `nomeClasse` 144 · `pvAtual` 145 · `manaAtual` 146 · `passo` 147 · `trio` 149 · `bonusBarra` 158 · `ficha` 164 · `melhoria` 234 · `lista` 236 · `abaFicha` 241 · `novoVilao` 272 · `viloes` 273 · `listaViloes` 274 · `paginaViloes` 282 · `fichaVilao` 286 · `num` 288 · `regras` 309 · `progressao()` 334 · `novoItem()` 360 · `aoMudarCampo()` 365
