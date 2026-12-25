@@ -29,15 +29,15 @@ Para ler uma função: Read com `offset` = linha e `limit` ≈ 40–80. Não lei
 
 | Arquivo | Linhas | Tamanho |
 |---|---|---|
-| `herois-de-bueiro/css/app.css` | 934 | 79 KB |
+| `herois-de-bueiro/css/app.css` | 941 | 80 KB |
 | `herois-de-bueiro/gerar-index-unico.py` | 69 | 5 KB |
-| `herois-de-bueiro/index.html` | 53 | 3 KB |
+| `herois-de-bueiro/index.html` | 58 | 3 KB |
 | `herois-de-bueiro/js/acr-classes.js` | 324 | 71 KB |
 | `herois-de-bueiro/js/acr-dados1.js` | 116 | 20 KB |
 | `herois-de-bueiro/js/acr-dados2.js` | 109 | 20 KB |
 | `herois-de-bueiro/js/acr-dados3.js` | 254 | 50 KB |
 | `herois-de-bueiro/js/acr-dados4.js` | 193 | 32 KB |
-| `herois-de-bueiro/js/acr.js` | 618 | 75 KB |
+| `herois-de-bueiro/js/acr.js` | 693 | 90 KB |
 | `herois-de-bueiro/js/app.js` | 751 | 58 KB |
 | `herois-de-bueiro/js/auth.js` | 125 | 7 KB |
 | `herois-de-bueiro/js/criador.js` | 322 | 39 KB |
@@ -156,7 +156,7 @@ Outros textos: `.claude/skills/mapa-3d/CATALOGO.md`, `.claude/skills/mapa-3d/SKI
 `M` 6 · `atk` 150
 
 ### `herois-de-bueiro/js/acr.js`
-`dTxt` 14 · `val` 15 · `cls` 16 · `origem` 17 · `ehMundano` 18 · `nexIdx` 19 · `grau` 20 · `bonusPer` 21 · `proxNex` 22 · `perDaOrigem` 24 · `derivados` 25 · `sanAtual` 42 · `pvAtual` 43 · `peAtual` 44 · `rolarD20` 48 · `parseTeste` 57 · `rolarDano` 59 · `critDe` 69 · `ehVilao` 71 · `ataquesDe` 72 · `teste` 80 · `ataque` 92 · `combatente` 101 · `novoPersonagem` 118 · `patente` 123 · `nomeClasse` 124 · `pentagono` 126 · `passo` 135 · `opcoes` 136 · `botaoLivro` 137 · `bonusBarra` 138 · `san` 143 · `pendencias` 149 · `ficha` 161 · `lista` 214 · `abaFicha` 220 · `textoArma` 263 · `porReq` 264 · `itensDe` 265 · `hab` 267 · `inv` 277 · `seletor` 290 · `listar` 292 · `passosCriacao` 326 · `cri` 328 · `fixasDe` 329 · `doOrig` 330 · `livresMax` 331 · `finalizar` 375 · `add` 379 · `nivelPlano` 392 · `add` 439 · `progressao` 455 · `novoVilao` 476 · `viloes` 477 · `listaViloes` 478 · `paginaViloes` 486 · `fichaVilao` 490 · `txt` 492 · `num` 493 · `marca` 516 · `ent` 517 · `todasEntradas` 524 · `secaoHTML` 536 · `tabela` 537 · `grupos` 538 · `paginaCompendio` 565 · `regras` 577 · `tabelaClasses` 588 · `novoItem()` 602 · `aoMudarCampo()` 609
+`dTxt` 14 · `val` 15 · `cls` 18 · `origem` 20 · `ehMundano` 21 · `opcoesLivro` 23 · `fonteDe` 24 · `rotNivel` 25 · `nexIdx` 26 · `grau` 27 · `bonusPer` 28 · `proxNex` 29 · `perDaOrigem` 31 · `derivados` 32 · `sanAtual` 49 · `pvAtual` 50 · `peAtual` 51 · `rolarD20` 55 · `parseTeste` 64 · `rolarDano` 66 · `critDe` 76 · `ehVilao` 78 · `ataquesDe` 79 · `teste` 87 · `ataque` 99 · `combatente` 108 · `novoPersonagem` 125 · `patente` 130 · `patOP` 133 · `patenteDe` 134 · `nomeClasse` 135 · `pentagono` 137 · `passo` 146 · `opcoes` 147 · `botaoLivro` 148 · `bonusBarra` 149 · `san` 154 · `pendencias` 160 · `ficha` 173 · `lista` 227 · `abaFicha` 233 · `textoArma` 276 · `porReq` 277 · `itensDe` 278 · `hab` 280 · `inv` 290 · `seletor` 303 · `listar` 305 · `passosCriacao` 344 · `cri` 346 · `fixasDe` 347 · `doOrig` 348 · `livresMax` 349 · `finalizar` 394 · `add` 398 · `planoSobrevivente` 413 · `add` 429 · `nivelPlano` 445 · `opPod` 474 · `gruposPod` 475 · `add` 499 · `progressao` 517 · `novoVilao` 538 · `viloes` 539 · `listaViloes` 540 · `paginaViloes` 548 · `fichaVilao` 552 · `txt` 554 · `num` 555 · `marca` 578 · `ent` 579 · `V` 581 · `VC` 582 · `todasEntradas` 589 · `secaoHTML` 603 · `blocoClasse` 604 · `tabela` 606 · `grupos` 607 · `paginaCompendio` 635 · `regras` 649 · `tabelaClasses` 660 · `novoItem()` 674 · `aoMudarCampo()` 681
 
 ### `herois-de-bueiro/js/app.js`
 `raiz` 4 · `rota` 9 · `render` 10 · `vistasFicha` 45 · `secao` 50 · `naoAchou` 51 · `travarLeitura` 55 · `paginaLogin` 62 · `paginaInicio` 87 · `conta` 89 · `paginaRegras` 104 · `t` 105 · `docDe` 128 · `setCaminho` 133 · `campanhaAtual` 138 · `combateAtual` 139 · `nomeQuem` 140 · `fonteAtual` 143 · `mudarRecurso` 151 · `campanhaDaFicha` 173 · `rolarAttrDe` 178 · `DESTINOS_OK` 187 · `iniDe` 189 · `escolherHerois` 191 · `novoCombate` 197 · `base()` 223 · `aplicar` 277 · `convidar()` 324 · `turno()` 386 · `gasta` 503 · `abrirEscolhaViloes` 559 · `ligar` 588 · `gravarCampo` 640 · `aoMudarRemoto` 655 · `backup` 662 · `entrarNa` 689 · `erroLogin` 694 · `desenharTopo` 708 · `desenharConta` 717 · `carregarNomes` 728 · `depoisDoLogin` 736 · `iniciar` 738

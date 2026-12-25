@@ -931,3 +931,10 @@ body[data-sistema="acr"] .titulo-hq, body[data-sistema="acr"] .bloco-topo h3, bo
   .acr-per th[scope=row] { font-size: .9rem; }
   .ficha-sel.acr-sel { grid-template-columns: 1fr 1fr; }
 }
+
+/* Ordem Paranormal: escolher de qual livro ver */
+.acr-fontes { gap: .35rem; border-bottom: 0; margin: .6rem 0 .9rem; }
+.janela .filtros { gap: .35rem; border-bottom: 0; margin: .5rem 0; }
+.acr-fontes .chip, .janela .filtros .chip { min-height: 34px; padding: .3rem .8rem; }
+@media (max-width: 700px) { .acr-fontes, .janela .filtros { flex-wrap: wrap; overflow: visible; border-radius: 14px; } }
+.acr-fontes .chip, .janela .filtros .chip { white-space: nowrap; flex: 0 0 auto; }
