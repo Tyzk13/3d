@@ -51,7 +51,7 @@
   const naoAchou = (t, volta) => `<section class="pagina"><div class="vazio-grande"><p>${esc(t)}</p><a class="btn" href="${volta}">Voltar</a></div></section>`;
 
   // Fichas de outras pessoas: dá para ver, trocar de aba e rolar; não dá para mudar.
-  const LIVRES = ['aba', 'vista', 'kido-filtro', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'comp-ir', 'sh-multi', 'ajuste', 'ajuste-fixo'];
+  const LIVRES = ['aba', 'vista', 'kido-filtro', 'rolar-attr', 'rolar-ataque', 'duplicar-vilao', 'filtro', 'comp-ir', 'acr-fonte', 'acr-rit', 'sh-multi', 'ajuste', 'ajuste-fixo'];
   function travarLeitura() {
     raiz().querySelectorAll('.leitura').forEach(box => box.querySelectorAll('input,select,textarea,button').forEach(el => {
       if (el.closest('.rolar-livre') || LIVRES.includes(el.dataset.act)) return;

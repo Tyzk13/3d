@@ -278,7 +278,7 @@
       const atq = ataquesDe(h);
       return `<form class="rolar-livre" data-act-submit="rolar-livre"><label class="sr" for="livre-${esc(h.id)}">Rolar dados</label><input id="livre-${esc(h.id)}" name="expr" placeholder="Rolar dados: 2d6+3" autocomplete="off"><button class="btn">Rolar</button></form>
         <div class="comp-btns">${botaoLivro('armas', 'Adicionar arma do livro')}</div>
-        ${lista(h, 'ataques', 'Novo ataque', (a, i) => `<div class="item-topo"><input id="aa-n-${i}" class="item-nome" data-f="ataques.${i}.nome" value="${esc(a.nome || '')}" placeholder="Faca, revólver…"><button class="btn pequeno primario" data-act="rolar-ataque" data-i="${i}">Atacar</button></div>
+        ${lista(h, 'ataques', 'Novo ataque', (a, i) => `<div class="item-topo"><input id="aa-n-${i}" class="item-nome" data-f="ataques.${i}.nome" value="${esc(a.nome || '')}" placeholder="Faca, revólver…"><button class="btn pequeno primario" data-act="rolar-ataque" data-i="${i}">Atacar</button></div>${descLivro(acharPor(A.ARMAS, a.nome))}
           <div class="ataque-campos">
             <label class="campo"><span>Perícia</span><select id="aa-p-${i}" data-f="ataques.${i}.pericia" data-re>${opcoes(PER.filter(p => ['luta', 'pontaria', 'ocultismo', 'artes', 'medicina', 'profissao'].includes(p.id)).map(p => [p.id, p.nome]), a.pericia || 'luta')}</select></label>
             <label class="campo"><span>Atributo</span><select id="aa-a-${i}" data-f="ataques.${i}.attr" data-re>${opcoes(ATTRS.map(([x, n]) => [x, n]), a.attr || 'FOR')}</select></label>
@@ -300,7 +300,7 @@
     if (aba === 'rituais') {
       return lista(h, 'rituais', 'Novo ritual', (x, i) => `<div class="item-topo"><input id="ar-n-${i}" class="item-nome" data-f="rituais.${i}.nome" value="${esc(x.nome || '')}" placeholder="Ritual">
         <label class="campo mini"><span>PE</span><input id="ar-c-${i}" type="number" data-f="rituais.${i}.custo" value="${x.custo | 0}"></label><button class="btn pequeno primario" data-act="acr-conjurar" data-i="${i}">Conjurar</button></div>
-        <small class="item-sub">${esc([x.el, x.circulo ? x.circulo + 'º círculo' : '', x.ficha].filter(Boolean).join(' · '))}</small><textarea id="ar-d-${i}" rows="3" data-f="rituais.${i}.desc">${esc(x.desc || '')}</textarea>`,
+        <small class="item-sub">${esc([x.el, x.circulo ? x.circulo + 'º círculo' : '', x.ficha].filter(Boolean).join(' · '))}</small>${descLivro(acharPor(A.RITUAIS, x.nome))}<textarea id="ar-d-${i}" rows="3" data-f="rituais.${i}.desc">${esc(x.desc || '')}</textarea>`,
         `DT para resistir: <b>${d.dtRitual}</b> (10 + limite de PE + Presença) · círculo liberado: <b>${d.circ}º</b> · custo 1º 1 PE, 2º 3, 3º 6, 4º 10. Rituais de Medo também tiram SAN igual ao custo.`,
         `<div class="comp-btns">${botaoLivro('rituais', 'Adicionar ritual do livro')}</div>`);
     }
@@ -309,7 +309,7 @@
       return `<div class="acr-carga"><label class="campo mini"><span>Defesa da proteção</span><input id="a-protdef" type="number" data-f="protDef" data-re value="${h.protDef | 0}"></label><span>Carga <b>${esp}</b> / ${cap} espaços</span>${d.mund ? '' : h.prog === 'OP' ? `<label class="campo mini"><span>Prestígio (PP)</span><input id="a-pp" type="number" data-f="pp" data-re value="${h.pp | 0}"></label><span>Patente: <b>${patenteDe(h)}</b> · crédito ${patOP(h)[3]} · itens por missão: ${patOP(h)[2].map((q, i) => ['I', 'II', 'III', 'IV'][i] + ' <b>' + q + '</b>').join(' · ')}</span>` : `<span>Patente: <b>${patente(h.nex | 0)}</b></span>`}</div>
         ${lista(h, 'inventario', 'Novo item', (x, i) => `<div class="item-topo"><input id="ai-n-${i}" class="item-nome" data-f="inventario.${i}.nome" value="${esc(x.nome || '')}" placeholder="Item">
           <label class="campo mini"><span>Cat.</span><input id="ai-c-${i}" data-f="inventario.${i}.cat" value="${esc(x.cat == null ? '' : x.cat)}"></label><label class="campo mini"><span>Esp.</span><input id="ai-e-${i}" type="number" step="0.5" data-f="inventario.${i}.esp" data-re value="${x.esp == null ? 1 : x.esp}"></label><label class="campo mini"><span>Qtd</span><input id="ai-q-${i}" type="number" data-f="inventario.${i}.qtd" data-re value="${x.qtd == null ? 1 : x.qtd}"></label></div>
-          <textarea id="ai-d-${i}" rows="2" data-f="inventario.${i}.desc" placeholder="Efeito, maldições, modificações…">${esc(x.desc || '')}</textarea>`, 'Carga: 5 espaços por ponto de Força (2 com Força 0).', `<div class="comp-btns">${botaoLivro('itens', 'Equipamento, proteções e itens amaldiçoados')}${botaoLivro('armas', 'Armas')}${botaoLivro('mods', 'Modificações e maldições')}</div>`)}`;
+          ${descLivro(acharPor(A.ARMAS, x.nome))}<textarea id="ai-d-${i}" rows="2" data-f="inventario.${i}.desc" placeholder="Efeito, maldições, modificações…">${esc(x.desc || '')}</textarea>`, 'Carga: 5 espaços por ponto de Força (2 com Força 0).', `<div class="comp-btns">${botaoLivro('itens', 'Equipamento, proteções e itens amaldiçoados')}${botaoLivro('armas', 'Armas')}${botaoLivro('mods', 'Modificações e maldições')}</div>`)}`;
     }
     return [['aparencia', 'Aparência', 3], ['personalidade', 'Personalidade', 3], ['historia', 'História', 5], ['objetivo', 'Objetivo', 2], ['notas', 'Anotações', 3]]
       .map(([k, n, r]) => `<label class="campo"><span>${n}</span><textarea id="ap-${k}" rows="${r}" data-f="pessoal.${k}">${esc((h.pessoal || {})[k] || '')}</textarea></label>`).join('');
@@ -318,6 +318,17 @@
   // ---------- "Adicionar do livro" ----------
   const textoArma = a => `${a.dano}${a.dano === '?' ? '' : ''} · crítico ${a.crit} · ${a.alc} · ${a.tipo} · cat. ${a.cat} · ${a.esp} esp. ${a.t}`;
   const porReq = req => (req ? 'Requisito: ' + req + '. ' : '');
+  // Texto em regra completo do ritual (vai para a ficha) e a descrição do livro pelo nome (não é gravada na ficha).
+  const regraRit = r => r.t + (r.dis ? '\nDiscente: ' + r.dis : '') + (r.ver ? '\nVerdadeiro: ' + r.ver : '');
+  const semAc = t => String(t || '').trim().toLowerCase();
+  const acharPor = (xs, nome) => { const k = semAc(nome); return k && xs.find(x => semAc(x.n) === k); };
+  const descLivro = x => (x && x.d ? `<p class="item-desc">${esc(x.d)}</p>` : '');
+  const corpoRit = r => `<p>${esc(r.d)}</p><p><b>Efeito.</b> ${esc(r.t)}</p>${r.dis ? `<p><b>Discente.</b> ${esc(r.dis)}</p>` : ''}${r.ver ? `<p><b>Verdadeiro.</b> ${esc(r.ver)}</p>` : ''}`;
+  const corpoArma = a => `<p>${esc(a.d)}</p>${a.t ? `<p><b>Na regra.</b> ${esc(a.t)}</p>` : ''}<p><b>Números.</b> Dano ${esc(a.dano)}, crítico ${esc(a.crit)}, alcance ${esc(a.alc)}, ${esc(a.tipo)}, categoria ${esc(a.cat)}, ${esc(a.esp)} esp.</p>`;
+  // Cartões de ritual com seta de descrição, para escolher ao criar o personagem.
+  const cartasRit = (rs, campo, sel, max) => `<div class="cri-cartoes cri-origens cri-rituais">${rs.map(r => { const on = sel.includes(r.n), off = !on && sel.length >= max;
+    return `<div class="cri-origem ${on ? 'on' : ''}"><button type="button" class="cri-cartao ${on ? 'on' : ''}" aria-pressed="${on}" data-act="cri-toggle" data-f="${campo}" data-v="${esc(r.n)}" data-max="${max}" ${off ? 'disabled' : ''}><b>${esc(r.n)}</b><small>${esc(r.el.join('/'))} · ${esc(fonteDe(r))}</small><span>${esc(r.d)}</span></button>
+      <details><summary>O que o ritual faz</summary><p><small>${esc(r.ficha)}</small></p>${corpoRit(r).replace(/^<p>.*?<\/p>/, '')}</details></div>`; }).join('')}</div>`;
   function itensDe(dest, h) {
     const c = cls(h) || {}, tr = (c.trilhas || []).find(t => t.n === h.trilha);
     const hab = (n, t, s, f) => ({ n, s, t, f, add: x => (x.habilidades = (x.habilidades || []).concat({ nome: n, custo: (t.match(/(\d+) PE/) || [])[1] | 0, desc: t })) });
@@ -329,10 +340,10 @@
     if (dest === 'narrativas') return A.NARRATIVAS.map(x => hab(x.n, x.t, 'Habilidade narrativa' + (x.autor ? ' · por ' + x.autor : ''), x.f));
     if (dest === 'origens') return A.ORIGENS.map(x => hab(x.poder, x.t, 'Origem ' + x.n + ' · perícias: ' + x.pericias, x.f));
     if (dest === 'rituais') { const d = derivados(h);
-      return A.RITUAIS.map(r => ({ n: r.n, f: r.f, s: r.el.join('/') + ' · ' + r.c + 'º círculo' + (r.c > d.circ ? ' (ainda não liberado)' : '') + ' · ' + r.ficha, t: r.t + (r.dis ? ' Discente: ' + r.dis : '') + (r.ver ? ' Verdadeiro: ' + r.ver : ''),
-        add: x => (x.rituais = (x.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: r.c, custo: A.CUSTO_CIRCULO[r.c], ficha: r.ficha, desc: r.t + (r.dis ? '\nDiscente ' + r.dis : '') + (r.ver ? '\nVerdadeiro ' + r.ver : '') }), ganhoRitual(x, r.c)) })); }
+      return A.RITUAIS.map(r => ({ n: r.n, f: r.f, rit: r, html: corpoRit(r), s: r.el.join('/') + ' · ' + r.c + 'º círculo' + (r.c > d.circ ? ' (ainda não liberado)' : '') + ' · ' + r.ficha, t: r.d + ' ' + r.t + (r.dis ? ' Discente: ' + r.dis : '') + (r.ver ? ' Verdadeiro: ' + r.ver : ''),
+        add: x => (x.rituais = (x.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: r.c, custo: A.CUSTO_CIRCULO[r.c], ficha: r.ficha, desc: regraRit(r) }), ganhoRitual(x, r.c)) })); }
     const inv = (n, s, t, cat, esp, f) => ({ n, s, t, f, add: x => (x.inventario = (x.inventario || []).concat({ nome: n, qtd: 1, cat, esp: esp == null ? 1 : esp, desc: t })) });
-    if (dest === 'armas') return A.ARMAS.map(a => ({ n: a.n, f: a.f, s: a.g, t: textoArma(a), add: x => {
+    if (dest === 'armas') return A.ARMAS.map(a => ({ n: a.n, f: a.f, s: a.g, html: corpoArma(a), t: a.d + ' ' + textoArma(a), add: x => {
       const fogo = /fogo/.test(a.g), disp = /disparo/.test(a.g), arr = /arremesso/.test(a.g), agil = /Ágil/.test(a.t);
       x.ataques = (x.ataques || []).concat({ nome: a.n, pericia: fogo || disp || arr ? 'pontaria' : 'luta', attr: fogo || disp || agil || arr ? 'AGI' : 'FOR', tipo: fogo ? 'fogo' : disp ? 'disparo' : arr ? 'arremesso' : 'corpo', dano: a.dano === '?' ? '1d4' : a.dano.replace(/\/.*$/, ''), crit: a.crit, bonus: 0, danoBonus: 0, tipoDano: a.tipo, obs: a.alc !== '—' ? 'Alcance ' + a.alc : '' });
       x.inventario = (x.inventario || []).concat({ nome: a.n, qtd: 1, cat: a.cat, esp: a.esp, desc: textoArma(a) }); } }));
@@ -344,14 +355,22 @@
     return [];
   }
   const TIT = { poderes: 'Poderes da classe', trilha: 'Habilidades de classe e trilha', paranormais: 'Poderes paranormais', narrativas: 'Habilidades narrativas', origens: 'Poderes de origem', rituais: 'Rituais', armas: 'Armas', itens: 'Equipamento e itens', mods: 'Modificações e maldições' };
+  // Filtro de rituais (círculo e elemento), igual no compêndio, no seletor da ficha, ao subir e ao criar.
+  // attrs(campo, valor) devolve os data-* do botão em cada tela.
+  const chipsRit = (campo, atual, attrs, max) => `<div class="filtros filtro-rit" role="group" aria-label="${campo === 'c' ? 'Filtrar por círculo' : 'Filtrar por elemento'}">${(campo === 'c' ? [['', 'Todos os círculos']].concat([1, 2, 3, 4].filter(n => n <= (max || 4)).map(n => [String(n), n + 'º círculo'])) : [['', 'Todos os elementos']].concat(['Conhecimento', 'Energia', 'Morte', 'Sangue', 'Medo'].map(e => [e, e])))
+    .map(([v, n]) => `<button type="button" class="chip ${String(atual || '') === v ? 'on' : ''}" aria-pressed="${String(atual || '') === v}" ${attrs(campo, v)}>${n}</button>`).join('')}</div>`;
+  const passaRit = (r, c, el) => (!c || r.c === +c) && (!el || r.el.includes(el));
   function seletor(dest, h, pronto) {
     const itens = itensDe(dest, h), fontes = Object.keys(A.FONTES).filter(k => itens.some(e => e.f === k)); let fonte = '';
-    const listar = f => itens.map((e, i) => ({ e, i })).filter(({ e }) => (!fonte || (e.f || 'Acr') === fonte)).filter(({ e }) => !f || (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(f))
-      .map(({ e, i }) => `<div class="comp-item"><div><b>${esc(e.n)}</b><small>${esc(comFonte(e.s, e))}</small><p>${esc(e.t.length > 260 ? e.t.slice(0, 260) + '…' : e.t)}</p></div><button type="button" class="btn pequeno primario" data-comp="${i}">Adicionar</button></div>`).join('') || '<p class="vazio">Nada encontrado.</p>';
-    const j = UI.janela('Adicionar do livro: ' + TIT[dest], `<label class="campo"><span>Buscar</span><input id="comp-busca" placeholder="nome, efeito, palavra…" maxlength="60"></label>${fontes.length > 1 ? `<div class="filtros">${[['', 'Todos os livros']].concat(fontes.map(k => [k, A.FONTES[k]])).map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'on'}" data-fonte="${k}">${esc(n)}</button>`).join('')}</div>` : ''}<div class="comp-lista" id="comp-lista">${listar('')}</div>`, [{ rotulo: 'Fechar', acao: f => f() }]);
+    const fr = { c: '', el: '' }, chR = k => chipsRit(k, fr[k], (c, v) => `data-fr="${c}" data-v="${v}"`);
+    const listar = f => itens.map((e, i) => ({ e, i })).filter(({ e }) => (!fonte || (e.f || 'Acr') === fonte) && (!e.rit || passaRit(e.rit, fr.c, fr.el))).filter(({ e }) => !f || (e.n + ' ' + e.s + ' ' + e.t).toLowerCase().includes(f))
+      .map(({ e, i }) => `<div class="comp-item"><div><b>${esc(e.n)}</b><small>${esc(comFonte(e.s, e))}</small>${e.html || `<p>${esc(e.t.length > 260 ? e.t.slice(0, 260) + '…' : e.t)}</p>`}</div><button type="button" class="btn pequeno primario" data-comp="${i}">Adicionar</button></div>`).join('') || '<p class="vazio">Nada encontrado.</p>';
+    const j = UI.janela('Adicionar do livro: ' + TIT[dest], `<label class="campo"><span>Buscar</span><input id="comp-busca" placeholder="nome, efeito, palavra…" maxlength="60"></label>${fontes.length > 1 ? `<div class="filtros">${[['', 'Todos os livros']].concat(fontes.map(k => [k, A.FONTES[k]])).map(([k, n]) => `<button type="button" class="chip ${k ? '' : 'on'}" data-fonte="${k}">${esc(n)}</button>`).join('')}</div>` : ''}${dest === 'rituais' ? chR('c') + chR('el') : ''}<div class="comp-lista" id="comp-lista">${listar('')}</div>`, [{ rotulo: 'Fechar', acao: f => f() }]);
     j.classList.add('larga');
     const inp = j.querySelector('#comp-busca');
     inp.addEventListener('input', () => { j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
+    j.addEventListener('click', ev => { const q = ev.target.closest('[data-fr]'); if (!q) return; ev.stopPropagation(); fr[q.dataset.fr] = q.dataset.v;
+      q.parentNode.querySelectorAll('.chip').forEach(x => { x.classList.toggle('on', x === q); x.setAttribute('aria-pressed', x === q); }); j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
     j.addEventListener('click', ev => { const q = ev.target.closest('[data-fonte]'); if (!q) return; ev.stopPropagation(); fonte = q.dataset.fonte;
       j.querySelectorAll('[data-fonte]').forEach(x => x.classList.toggle('on', x === q)); j.querySelector('#comp-lista').innerHTML = listar(inp.value.trim().toLowerCase()); });
     j.addEventListener('click', ev => { const b = ev.target.closest('[data-comp]'); if (!b) return; ev.stopPropagation(); pronto(itens[+b.dataset.comp]); b.textContent = 'Adicionado ✓'; b.disabled = true; });
@@ -359,8 +378,10 @@
 
   // ---------- Ações próprias ----------
   let fonteComp = '';
+  const ritComp = { c: '', el: '' };
   HB.ACR.acoes = ({ render, docDe }) => ({
     'acr-fonte'(el) { fonteComp = el.dataset.v || ''; render(); },
+    'acr-rit'(el) { ritComp[el.dataset.k === 'c' ? 'c' : 'el'] = el.dataset.v || ''; render(); },
     'acr-livro'(el) {
       const x = docDe(el); if (!x || el.closest('.leitura')) return;
       seletor(el.dataset.dest, x.o, e => { const extra = e.add(x.o); S.salvar(x.col, x.o, 200); render(); UI.aviso(e.n + ' adicionado.' + (typeof extra === 'string' ? extra : ''), 'info'); });
@@ -422,7 +443,7 @@
           return (k.livres || []).length < livresMax(h) ? ok('Faltam ' + (livresMax(h) - (k.livres || []).length) + ' livres (dá para escolher depois).') : ok('Perícias prontas.'); } },
       { titulo: 'Começo da classe', html: h => { const c = cls(h) || {}, k = cri(h);
           let x = `<div class="cri-desc"><b>${c.porNivel ? rotNivel(c, 1) : sep(h) ? 'Nível 1' : 'NEX 5%'}</b><p>${esc((c.tabela || {})[c.porNivel ? 1 : 5] || '')}</p>${(c.habs || []).filter(([n]) => /Ataque Especial|Eclético|Perito|Escolhido|Arsenal Maldito|Preciso|Transfiguração|Empenho|Crescendo/.test(n)).map(([n, t]) => `<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>`;
-          if (c.id === 'ocultista') x += `<h3>3 rituais de 1º círculo <small>${(k.rituais || []).length}/3</small></h3>${chips(A.RITUAIS.filter(r => r.c === 1).map(r => ({ id: r.n, nome: r.n + ' (' + r.el.join('/') + ')' })), '_cri.rituais', k.rituais || [], 3)}`;
+          if (c.id === 'ocultista') x += `<h3>3 rituais de 1º círculo <small>${(k.rituais || []).length}/3</small></h3>${chipsRit('el', k.fel, (c, v) => `data-act="cri-set" data-f="_cri.fel" data-v="${v}"`)}${cartasRit(A.RITUAIS.filter(r => r.c === 1 && (passaRit(r, '', k.fel) || (k.rituais || []).includes(r.n))), '_cri.rituais', k.rituais || [], 3)}`;
           if (c.id === 'especialista') x += `<h3>Perito: 2 perícias treinadas <small>${(k.perito || []).length}/2</small></h3>${chips(PER.filter(p => !['luta', 'pontaria'].includes(p.id)).map(p => ({ id: p.id, nome: p.nome })), '_cri.perito', k.perito || [], 2)}`;
           if (c.id === 'portador') x += `<h3>Preciso para o Trabalho: uma perícia</h3>${chips(PER.map(p => ({ id: p.id, nome: p.nome })), '_cri.preciso', k.preciso || [], 1)}`;
           if (c.id === 'demibesta') x += `<h3>Transfiguração de Membros</h3>${cartoes(c.transfig.map(([n, t]) => ({ id: n, nome: n, desc: t })), '_cri.transfig', k.transfig || '')}`;
@@ -450,7 +471,7 @@
     if (k.preciso && k.preciso.length) add('Preciso para o Trabalho: ' + perDe(k.preciso[0]).nome, 'Teste de Precisão nessa perícia.');
     if (k.transfig) { const t = (c.transfig || []).find(x => x[0] === k.transfig); add('Transfiguração de Membros: ' + k.transfig, '2 PE para ativar/desativar (−5 em Diplomacia). ' + (t ? t[1] : ''), 2); }
     if (k.poder) { const p = (c.poderes || []).find(x => x.n === k.poder); if (p) add(p.n, p.t); }
-    (k.rituais || []).forEach(n => { const r = A.RITUAIS.find(x => x.n === n); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: r.t }); });
+    (k.rituais || []).forEach(n => { const r = A.RITUAIS.find(x => x.n === n); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: regraRit(r) }); });
     if (h.origem === 'Afetado' && !h.afinidade) h.afinidade = '';
     if (sep(h)) h.expo = (h.rituais || []).reduce((s, x) => s + (x.circulo | 0), 0); // rituais iniciais também expõem
     delete h._busca; h.pv = null; h.mana = null; h.san = null;
@@ -471,7 +492,7 @@
       `<h3>${fim ? 'Treinamento especial' : 'Ou entre na Ordem agora'} <small>vira agente de ${degrau(h, 5)}</small></h3>${cartoes((fim ? [] : [{ id: '', nome: 'Continuar sobrevivente' }]).concat(Object.entries(TREINO).map(([id, [pv, pe, sn]]) => ({ id, nome: A.classe(id).nome, desc: [pv && '+' + pv + ' PV', pe && '+' + pe + ' PE', sn && '+' + sn + ' SAN'].filter(Boolean).join(', ') + '. ' + { combatente: 'Fortitude ou Reflexos e Luta ou Pontaria.', especialista: '6 perícias.', ocultista: 'Ocultismo, Vontade e mais 2; 3 rituais.' }[id] }))), 'vira', t.vira || '')}`,
       t.vira === 'combatente' ? A.classe('combatente').fixas.map(g => `<h3>Escolha uma</h3>${chips(g.map(id => ({ id, nome: perDe(id).nome })), 'fixas', t.fixas || [], 0)}`).join('') : '',
       t.vira === 'especialista' ? `<h3>6 perícias</h3>${chips(leigo.map(p => ({ id: p.id, nome: p.nome })), 'per', t.per || [], 6)}` : '',
-      t.vira === 'ocultista' ? `<h3>Mais 2 perícias</h3>${chips(leigo.filter(p => !/^(ocultismo|vontade)$/.test(p.id)).map(p => ({ id: p.id, nome: p.nome })), 'per', t.per || [], 2)}<h3>3 rituais de 1º círculo</h3>${chips(A.RITUAIS.filter(r => r.c === 1).map(r => ({ id: r.n, nome: r.n + ' (' + r.el.join('/') + ')' })), 'rits', t.rits || [], 3)}` : ''],
+      t.vira === 'ocultista' ? `<h3>Mais 2 perícias</h3>${chips(leigo.filter(p => !/^(ocultismo|vontade)$/.test(p.id)).map(p => ({ id: p.id, nome: p.nome })), 'per', t.per || [], 2)}<h3>3 rituais de 1º círculo</h3>${cartasRit(A.RITUAIS.filter(r => r.c === 1), 'rits', t.rits || [], 3)}` : ''],
       valido: () => vira ? (t.vira === 'ocultista' && (t.rits || []).length !== 3 ? falta('Escolha 3 rituais.') : t.vira === 'combatente' && !A.classe('combatente').fixas.every(g => g.some(id => (t.fixas || []).includes(id))) ? falta('Escolha as perícias da classe.') : ok('Pronto para entrar na Ordem.'))
         : fim ? falta('Escolha a classe nova.') : n === 2 && !h.trilha && !t.trilha ? falta('Escolha a trilha.') : n === 3 && !t.attr ? falta('Escolha o atributo.') : ok('Pronto para aplicar.'),
       aplicar: () => {
@@ -488,7 +509,7 @@
         h.pvExtra = antes.pvMax + b[0] - dep.pvMax; h.peExtra = antes.manaMax + b[1] - dep.manaMax; h.sanExtra = antes.sanMax + b[2] - dep.sanMax;
         (t.fixas || []).concat(t.per || [], vira.id === 'ocultista' ? ['ocultismo', 'vontade'] : []).forEach(id => { h.pericias[id] = Math.max(1, grau(h, id)); });
         cls(h).habs.filter(([x]) => /Ataque Especial|Eclético|Perito/.test(x)).forEach(([x, y]) => add(x, y));
-        (vira.id === 'ocultista' ? t.rits || [] : []).forEach(x => { const r = A.RITUAIS.find(y => y.n === x); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: r.t }), ganhoRitual(h, 1); });
+        (vira.id === 'ocultista' ? t.rits || [] : []).forEach(x => { const r = A.RITUAIS.find(y => y.n === x); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: regraRit(r) }), ganhoRitual(h, 1); });
       } };
   }
   function nivelPlano(h, t, X) {
@@ -527,7 +548,8 @@
     // Versatilidade: um poder ou a primeira habilidade de outra trilha.
     const versa = /versatilidade|profissionalidade/i.test(tab), vTr = String(t.versa || '').startsWith('trilha:') && c.trilhas.find(x => 'trilha:' + x.n === t.versa);
     const vEsc = !versa || !t.versa ? null : vTr ? { n: vTr.habs[0].n + ' (' + vTr.n + ')', t: vTr.habs[0].t } : todosPod.find(p => p.n === t.versa);
-    const ritOps = A.RITUAIS.filter(r => r.c <= circ).map(r => `<option value="${esc(r.n)}" ${t.ritual === r.n ? 'selected' : ''}>${r.c}º · ${esc(r.n)} (${esc(r.el.join('/'))})</option>`).join('');
+    const ritLista = A.RITUAIS.filter(r => r.c <= circ && passaRit(r, t.fc, t.fel)), ritAt = (k, v) => `data-act="cri-set" data-f="${k === 'c' ? 'fc' : 'fel'}" data-v="${v}"`;
+    const ritOps = A.RITUAIS.filter(r => ritLista.includes(r) || r.n === t.ritual).map(r => `<option value="${esc(r.n)}" ${t.ritual === r.n ? 'selected' : ''}>${r.c}º · ${esc(r.n)} (${esc(r.el.join('/'))})</option>`).join('');
     const rEsc = t.ritual && A.RITUAIS.find(r => r.n === t.ritual);
     const chaveIds = (c.chave || '').split('|').filter(Boolean), chaveId = chaveIds.sort((a, b) => grau(h, b) - grau(h, a))[0];
     return { titulo: `Subir para ${degrau(h, n)}`, itens: [
@@ -536,7 +558,7 @@
       habTr ? `<div class="cri-marco"><b>Trilha ${esc(tr.n)} · ${esc(habTr.n)} (${degrau(h, habTr.nex)})</b><p>${esc(habTr.t)}</p><small>Entra sozinha na aba Habilidades.</small></div>` : '',
       pod ? `<h3>Poder de ${esc(c.nome.toLowerCase())}</h3><label class="campo"><span>Escolha do livro <small>${todosPod.length} poderes; confira o requisito</small></span><select id="nv-poder" data-w="poder" data-re><option value="">Nenhum por enquanto</option>${ops}</select></label>
         ${pEsc ? `<div class="cri-desc"><b>${esc(pEsc.n)}</b>${pEsc.req ? `<small>Requisito: ${esc(emNivel(h, pEsc.req))}</small>` : ''}<p>${esc(pEsc.t)}</p></div>` : ''}${t.poder === 'Transcender' ? `<label class="campo"><span>Poder paranormal</span><select id="nv-par" data-w="paranormal" data-re><option value="">Escolha…</option>${A.PODERES.map(p => `<option ${t.paranormal === p.n ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>` : ''}` : '',
-      ritual ? `<h3>Ritual novo <small>até ${circ}º círculo</small></h3><label class="campo"><span>Ritual do livro</span><select id="nv-rit" data-w="ritual" data-re><option value="">Nenhum por enquanto</option>${ritOps}</select></label>${rEsc ? `<div class="cri-desc"><b>${esc(rEsc.n)}</b><small>${esc(rEsc.ficha)}</small><p>${esc(rEsc.t)}</p></div>` : ''}` : '',
+      ritual ? `<h3>Ritual novo <small>até ${circ}º círculo</small></h3>${chipsRit('c', t.fc, ritAt, circ)}${chipsRit('el', t.fel, ritAt)}<label class="campo"><span>Ritual do livro <small>${ritLista.length} com este filtro</small></span><select id="nv-rit" data-w="ritual" data-re><option value="">Nenhum por enquanto</option>${ritOps}</select></label>${rEsc ? `<div class="cri-desc"><b>${esc(rEsc.n)}</b><small>${esc(rEsc.ficha)}</small>${corpoRit(rEsc)}</div>` : ''}` : '',
       aum ? `<h3>Aumento de atributo (máx. 5)</h3>${cartoes(ATTRS.map(([a, nm]) => ({ id: a, nome: nm, sub: val(h, a) + ' → ' + Math.min(5, val(h, a) + 1) })), 'attr', t.attr || '')}` : '',
       gr ? `<h3>Grau de treinamento: ${qGrau} perícias sobem <small>${(t.graus || []).length}/${qGrau}</small></h3>${chips(tre.map(p => ({ id: p.id, nome: p.nome + ' (' + GRAUS[grau(h, p.id)] + ')' })), 'graus', t.graus || [], qGrau)}` : '',
       chave && chaveId ? `<p class="regra"><b>${esc(c.nomeChave)}:</b> ${esc(perDe(chaveId).nome)} sobe de ${GRAUS[grau(h, chaveId)]} para ${GRAUS[Math.min(4, grau(h, chaveId) + 1)]} (automático).</p>` : '',
@@ -553,7 +575,7 @@
         if (vEsc) add(vEsc.n, (vEsc.req ? 'Requisito: ' + emNivel(h, vEsc.req) + '. ' : '') + vEsc.t);
         if (pEsc && pEsc.n === 'Transcender') h.sanExtra = (h.sanExtra | 0) - c.san[1];
         if (t.paranormal && t.poder === 'Transcender') { const pp = A.PODERES.find(p => p.n === t.paranormal); if (pp) add(pp.n + ' (' + pp.el + ')', pp.t + (pp.afin ? ' Afinidade: ' + pp.afin : '')); }
-        if (rEsc) h.rituais = (h.rituais || []).concat({ nome: rEsc.n, el: rEsc.el.join('/'), circulo: rEsc.c, custo: A.CUSTO_CIRCULO[rEsc.c], ficha: rEsc.ficha, desc: rEsc.t }), ganhoRitual(h, rEsc.c);
+        if (rEsc) h.rituais = (h.rituais || []).concat({ nome: rEsc.n, el: rEsc.el.join('/'), circulo: rEsc.c, custo: A.CUSTO_CIRCULO[rEsc.c], ficha: rEsc.ficha, desc: regraRit(rEsc) }), ganhoRitual(h, rEsc.c);
         if (aum) h.attrs[t.attr] = Math.min(5, val(h, t.attr) + 1);
         if (gr) (t.graus || []).forEach(id => { h.pericias[id] = Math.min(4, grau(h, id) + 1); });
         if (chave && chaveId) h.pericias[chaveId] = Math.min(4, grau(h, chaveId) + 1);
@@ -639,10 +661,10 @@
     const xs = [];
     VC().forEach(c => { c.habs.forEach(([n, t]) => xs.push([n, c.nome + ' · classe', t])); V(c.poderes).forEach(p => xs.push([p.n, c.nome + ' · poder' + (p.req ? ' · ' + p.req : '') + ' · ' + fonteDe(p), p.t])); V(c.trilhas).forEach(tr => tr.habs.forEach(x => xs.push([x.n, c.nome + ' · ' + tr.n + ' · ' + rotNivel(c, x.nex) + ' · ' + fonteDe(tr), x.t]))); });
     V(A.ORIGENS).forEach(o => xs.push([o.n, comFonte('Origem · ' + o.pericias, o), o.poder + ': ' + o.t])); V(A.NARRATIVAS).forEach(x => xs.push([x.n, 'Narrativa', x.t]));
-    V(A.USOS).forEach(u => xs.push([u.n, comFonte(u.p + (u.req ? ' · ' + u.req : ''), u), u.t])); V(A.ARMAS).forEach(a => xs.push([a.n, comFonte(a.g, a), textoArma(a)]));
+    V(A.USOS).forEach(u => xs.push([u.n, comFonte(u.p + (u.req ? ' · ' + u.req : ''), u), u.t])); V(A.ARMAS).forEach(a => xs.push([a.n, comFonte(a.g, a), a.d + ' ' + textoArma(a)]));
     V(A.MODS_ARMA).concat(V(A.MODS_PROTECAO), V(A.MODS_EXPLOSIVO)).forEach(m => xs.push([m.n, comFonte('Modificação · ' + m.para, m), m.t])); V(A.PROTECOES).forEach(p => xs.push([p.n, comFonte('Proteção ' + p.tipo, p), 'Defesa +' + p.def + '. ' + p.t]));
     V(A.EQUIP).forEach(e => xs.push([e.n, comFonte(e.tipo + ' · cat. ' + e.cat, e), e.t])); V(A.PODERES).forEach(p => xs.push([p.n, comFonte('Poder · ' + p.el, p), p.t + (p.afin ? ' Afinidade: ' + p.afin : '')]));
-    V(A.RITUAIS).forEach(r => xs.push([r.n, 'Ritual · ' + r.el.join('/') + ' ' + r.c + 'º · ' + fonteDe(r), r.t + (r.dis ? ' Discente: ' + r.dis : '') + (r.ver ? ' Verdadeiro: ' + r.ver : '')]));
+    V(A.RITUAIS).forEach(r => xs.push([r.n, 'Ritual · ' + r.el.join('/') + ' ' + r.c + 'º · ' + fonteDe(r), r.d + ' ' + r.t + (r.dis ? ' Discente: ' + r.dis : '') + (r.ver ? ' Verdadeiro: ' + r.ver : '')]));
     V(A.MALDICOES).forEach(m => xs.push([m.n, 'Maldição · ' + m.para + ' · ' + m.el + ' · ' + fonteDe(m), m.t])); V(A.ESPECIAIS).forEach(e => xs.push([e.n, comFonte('Item amaldiçoado · ' + e.el, e), e.t]));
     regrasV().forEach(([s, n, t, k]) => xs.push([n, 'Regra · ' + s + ' · ' + A.FONTES[k], t])); V(A.CONDICOES).forEach(c => xs.push([c.n, comFonte('Condição', c), c.t]));
     V(A.PODERES_GERAIS).forEach(p => xs.push([p.n, comFonte('Poder geral' + (p.req ? ' · ' + p.req : ''), p), p.t]));
@@ -664,12 +686,13 @@
     if (f === 'gerais') return `<p class="dica">Qualquer classe pode escolher um destes no lugar de um poder da classe.</p><div class="comp-grupo">${V(A.PODERES_GERAIS).map(p => ent(p.n, comFonte(p.req ? 'Requisito: ' + p.req : 'Sem requisito', p), p.t)).join('')}</div>`;
     if (f === 'narrativas') return `<p class="dica">Extras que entram na ficha se a história justificar; algumas são só desvantagem. O mestre pode pedir ou proibir.</p><div class="comp-grupo">${V(A.NARRATIVAS).map(x => ent(x.n, x.autor ? 'por ' + x.autor : 'Narrativa', x.t)).join('')}</div>`;
     if (f === 'pericias') return `<p class="regra">${esc(A.REGRAS_PERICIA)}</p>${tabela(['Perícia', 'Atributo', 'Observação'], PER.map(p => [p.nome, p.attr, [p.so ? 'só treinada' : '', p.carga ? 'carga' : ''].filter(Boolean).join(', ') || '—']))}${grupos(V(A.USOS), u => u.p, u => ent(u.n, comFonte(u.req || 'Qualquer grau', u), u.t))}`;
-    if (f === 'armas') return `${grupos(V(A.ARMAS), a => a.g, a => ent(a.n, `cat. ${a.cat} · ${a.dano} · ${a.crit} · ${a.alc} · ${a.tipo} · ${a.esp} esp. · ${fonteDe(a)}`, a.t))}<h3 class="secao">Habilidades das armas e munições</h3><div class="comp-grupo">${(!fonteComp || fonteComp === 'Acr' ? A.HAB_ARMAS : []).map(([n, t]) => ent(n, 'Regra', t)).join('')}</div>`;
+    if (f === 'armas') return `${grupos(V(A.ARMAS), a => a.g, a => `<details class="comp-ent"><summary>${esc(a.n)}<small>${esc(`cat. ${a.cat} · ${a.dano} · ${a.crit} · ${a.alc} · ${a.tipo} · ${a.esp} esp. · ${fonteDe(a)}`)}</small></summary>${corpoArma(a)}</details>`)}<h3 class="secao">Habilidades das armas e munições</h3><div class="comp-grupo">${(!fonteComp || fonteComp === 'Acr' ? A.HAB_ARMAS : []).map(([n, t]) => ent(n, 'Regra', t)).join('')}</div>`;
     if (f === 'protecoes') return `<p class="regra">${esc(A.REGRAS_PROTECAO)}</p>${tabela(['Proteção', 'Tipo', 'Defesa', 'Cat.', 'Espaços', 'Livro', 'Descrição'], V(A.PROTECOES).map(p => [p.n, p.tipo, '+' + p.def, p.cat, p.esp, fonteDe(p), p.t]))}
       <h3 class="secao">Modificações de proteção</h3><div class="comp-grupo">${V(A.MODS_PROTECAO).map(m => ent(m.n, comFonte('Proteção', m), m.t)).join('')}</div>${grupos(V(A.MODS_ARMA), m => 'Modificações · ' + m.para, m => ent(m.n, comFonte(m.para, m), m.t))}`;
     if (f === 'equip') return `${grupos(V(A.EQUIP), e => e.tipo, e => ent(e.n, 'cat. ' + e.cat + ' · ' + e.esp + ' esp.' + (e.autor ? ' · por ' + e.autor : '') + ' · ' + fonteDe(e), e.t))}<h3 class="secao">Modificações de explosivos</h3><div class="comp-grupo">${V(A.MODS_EXPLOSIVO).map(m => ent(m.n, 'Explosivo', m.t)).join('')}</div>`;
     if (f === 'poderes') return `<p class="regra">${esc(A.REGRA_PODER_MEDO)}</p>${grupos(V(A.PODERES), p => p.el, p => ent(p.n, (p.req || 'Sem requisito') + (p.autor ? ' · por ' + p.autor : '') + ' · ' + fonteDe(p), p.t + (p.afin ? ' Afinidade: ' + p.afin : '')))}`;
-    if (f === 'rituais') return `${A.REGRAS_RITUAIS.map(([n, t]) => `<p class="regra"><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}${[1, 2, 3, 4].map(c => `<h2 class="secao">${c}º círculo <small>${V(A.RITUAIS).filter(r => r.c === c).length}</small></h2><div class="comp-grupo">${V(A.RITUAIS).filter(r => r.c === c).map(r => `<details class="comp-ent"><summary>${esc(r.n)}<small>${esc(r.el.join('/'))} · ${esc(r.ficha)}${r.autor ? ' · por ' + esc(r.autor) : ''} · ${esc(fonteDe(r))}</small></summary><p>${esc(r.t)}</p>${r.dis ? `<p><b>Discente</b> ${esc(r.dis)}</p>` : ''}${r.ver ? `<p><b>Verdadeiro</b> ${esc(r.ver)}</p>` : ''}</details>`).join('')}</div>`).join('')}`;
+    if (f === 'rituais') { const rs = V(A.RITUAIS).filter(r => passaRit(r, ritComp.c, ritComp.el)), at = (k, v) => `data-act="acr-rit" data-k="${k}" data-v="${v}"`;
+      return `${A.REGRAS_RITUAIS.map(([n, t]) => `<p class="regra"><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}${chipsRit('c', ritComp.c, at)}${chipsRit('el', ritComp.el, at)}${rs.length ? '' : '<p class="vazio">Nenhum ritual com esse filtro.</p>'}${[1, 2, 3, 4].filter(c => rs.some(r => r.c === c)).map(c => `<h2 class="secao">${c}º círculo <small>${rs.filter(r => r.c === c).length}</small></h2><div class="comp-grupo">${rs.filter(r => r.c === c).map(r => `<details class="comp-ent"><summary>${esc(r.n)}<small>${esc(r.el.join('/'))} · ${esc(r.ficha)}${r.autor ? ' · por ' + esc(r.autor) : ''} · ${esc(fonteDe(r))}</small></summary>${corpoRit(r)}</details>`).join('')}</div>`).join('')}`; }
     if (f === 'maldicoes') return `<p class="regra">${esc(A.REGRA_MALDICAO)}</p>${grupos(V(A.MALDICOES), m => 'Maldições de ' + m.para + ' · ' + m.el, m => ent(m.n, comFonte(m.autor ? 'por ' + m.autor : m.el, m), m.t))}${grupos(V(A.ESPECIAIS), e => 'Itens especiais · ' + e.el, e => ent(e.n, [e.cat ? 'cat. ' + e.cat : '', e.unico ? 'único' : '', e.autor ? 'por ' + e.autor : '', fonteDe(e)].filter(Boolean).join(' · ') || e.el, e.t))}`;
     if (f === 'regras') return grupos(regrasV(), r => r[0], r => ent(r[1], r[0] + ' · ' + A.FONTES[r[3]], r[2]));
     if (f === 'condicoes') return `<div class="comp-grupo">${V(A.CONDICOES).map(c => ent(c.n, comFonte('Condição', c), c.t)).join('')}</div>`;

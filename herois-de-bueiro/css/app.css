@@ -947,3 +947,7 @@ body[data-sistema="acr"] .titulo-hq, body[data-sistema="acr"] .bloco-topo h3, bo
 .cri-origem summary { cursor: pointer; padding: .65rem .8rem; min-height: 44px; border-top: 1px solid var(--linha); font-size: .84rem; font-weight: 600; color: var(--giz-2); }
 .cri-origem summary:hover, .cri-origem details[open] summary { color: var(--giz); }
 .cri-origem details p { margin: 0; padding: 0 .8rem .7rem; font-size: .88rem; line-height: 1.5; }
+.filtro-rit { gap: .35rem; border: 0; margin: .4rem 0; padding: 0; background: none; flex-wrap: wrap; overflow: visible; box-shadow: none; }
+.filtro-rit .chip { min-height: 34px; padding: .3rem .8rem; white-space: nowrap; flex: 0 0 auto; }
+.item-desc { margin: .3rem 0 .4rem; font-size: .86rem; line-height: 1.5; color: var(--giz-2); }
+.cri-origem .cri-cartao:disabled { opacity: .5; }
