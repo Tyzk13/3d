@@ -354,8 +354,10 @@
         valido: h => (cls(h) ? ok(cls(h).nome + ' escolhido.') : falta('Escolha uma classe.')) },
       { titulo: 'Origem', html: h => { const o = origem(h), f = (h._busca || '').toLowerCase();
           return `<label class="campo"><span>Filtrar origens</span><input id="cri-busca-origem" data-w="_busca" data-re value="${esc(h._busca || '')}" placeholder="policial, ocultismo, Sobrevivendo ao Horror…" maxlength="40"></label>
-            ${o ? `<div class="cri-desc"><b>${esc(o.n)} · ${esc(o.poder)}</b><small>Perícias: ${esc(o.pericias)}</small><p>${esc(o.t)}</p></div>` : ''}
-            ${cartoes(A.ORIGENS.filter(x => !f || (x.n + ' ' + x.pericias + ' ' + x.t + ' ' + fonteDe(x)).toLowerCase().includes(f)).map(x => ({ id: x.n, nome: x.n, sub: comFonte(x.pericias, x), desc: x.poder })), 'origem', h.origem || '')}`; },
+            <p class="dica">Toque na origem para escolher. A seta embaixo mostra a descrição e o que a habilidade faz.</p>
+            <div class="cri-cartoes cri-origens">${A.ORIGENS.filter(x => !f || (x.n + ' ' + x.pericias + ' ' + x.desc + ' ' + x.poder + ' ' + x.t + ' ' + fonteDe(x)).toLowerCase().includes(f)).map(x => { const on = o === x;
+              return `<div class="cri-origem ${on ? 'on' : ''}"><button type="button" class="cri-cartao ${on ? 'on' : ''}" aria-pressed="${on}" data-act="cri-set" data-f="origem" data-v="${esc(x.n)}"><b>${esc(x.n)}</b><small>${esc(comFonte(x.pericias, x))}</small><span>${esc(x.poder)}</span></button>
+                <details ${on ? 'open' : ''}><summary>Descrição e habilidade</summary><p>${esc(x.desc)}</p><p><b>${esc(x.poder)}.</b> ${esc(x.t)}</p></details></div>`; }).join('')}</div>`; },
         valido: h => (origem(h) ? ok(h.origem + ' escolhida.') : falta('Escolha uma origem.')) },
       { titulo: 'Atributos', html: h => { const d = derivados(h), man = h.modoCalc === 'manual';
           return `${man ? '<p class="dica">Manual: de 0 a 5.</p>' : `<p class="pontos-grande ${d.gastoAttr > d.ptsAttr ? 'ruim' : d.gastoAttr === d.ptsAttr ? 'ok' : ''}">${d.gastoAttr} / ${d.ptsAttr} pontos · todos começam em 1 · baixar um para 0 dá +1 ponto · máximo 3</p>`}
@@ -611,7 +613,7 @@
       <h3 class="secao">Poderes <small>${V(c.poderes).length}</small></h3><div class="comp-grupo">${V(c.poderes).map(p => ent(p.n, comFonte(p.req ? 'Requisito: ' + p.req : 'Sem requisito', p), p.t)).join('')}</div>
       ${V(c.trilhas).length ? `<h3 class="secao">Trilhas <small>${V(c.trilhas).length}</small></h3>${V(c.trilhas).map(tr => `<details class="comp-ent"><summary>${esc(tr.n)}<small>${esc(comFonte(tr.especial || tr.desc, tr))}${tr.autor ? ' · por ' + esc(tr.autor) : ''}</small></summary>${tr.habs.map(x => `<p><b>${rotNivel(c, x.nex)} · ${esc(x.n)}.</b> ${esc(x.t)}</p>`).join('')}</details>`).join('')}` : ''}
       ${c.viraAgente ? `<p class="regra">${esc(c.viraAgente)}</p>` : ''}</details>`).join('');
-    if (f === 'origens') return `<div class="comp-grupo">${V(A.ORIGENS).map(o => ent(o.n, comFonte(o.pericias + (o.autor ? ' · por ' + o.autor : ''), o), o.poder + '. ' + o.t)).join('')}</div>`;
+    if (f === 'origens') return `<div class="comp-grupo">${V(A.ORIGENS).map(o => ent(o.n, comFonte(o.pericias + (o.autor ? ' · por ' + o.autor : ''), o), o.desc + ' ' + o.poder + ': ' + o.t)).join('')}</div>`;
     if (f === 'gerais') return `<p class="dica">Qualquer classe pode escolher um destes no lugar de um poder da classe.</p><div class="comp-grupo">${V(A.PODERES_GERAIS).map(p => ent(p.n, comFonte(p.req ? 'Requisito: ' + p.req : 'Sem requisito', p), p.t)).join('')}</div>`;
     if (f === 'narrativas') return `<p class="dica">Extras que entram na ficha se a história justificar; algumas são só desvantagem. O mestre pode pedir ou proibir.</p><div class="comp-grupo">${V(A.NARRATIVAS).map(x => ent(x.n, x.autor ? 'por ' + x.autor : 'Narrativa', x.t)).join('')}</div>`;
     if (f === 'pericias') return `<p class="regra">${esc(A.REGRAS_PERICIA)}</p>${tabela(['Perícia', 'Atributo', 'Observação'], PER.map(p => [p.nome, p.attr, [p.so ? 'só treinada' : '', p.carga ? 'carga' : ''].filter(Boolean).join(', ') || '—']))}${grupos(V(A.USOS), u => u.p, u => ent(u.n, comFonte(u.req || 'Qualquer grau', u), u.t))}`;

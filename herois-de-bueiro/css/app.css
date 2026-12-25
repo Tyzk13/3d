@@ -938,3 +938,12 @@ body[data-sistema="acr"] .titulo-hq, body[data-sistema="acr"] .bloco-topo h3, bo
 .acr-fontes .chip, .janela .filtros .chip { min-height: 34px; padding: .3rem .8rem; }
 @media (max-width: 700px) { .acr-fontes, .janela .filtros { flex-wrap: wrap; overflow: visible; border-radius: 14px; } }
 .acr-fontes .chip, .janela .filtros .chip { white-space: nowrap; flex: 0 0 auto; }
+
+/* Criação: origem com seta para abrir a descrição e a habilidade */
+.cri-origens { align-items: start; }
+.cri-origem { border: 2px solid var(--linha); border-radius: var(--raio-g); background: var(--concreto); overflow: hidden; }
+.cri-origem.on { border-color: var(--faixa); }
+.cri-origem .cri-cartao, .cri-origem .cri-cartao:hover { width: 100%; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.cri-origem summary { cursor: pointer; padding: .65rem .8rem; min-height: 44px; border-top: 1px solid var(--linha); font-size: .84rem; font-weight: 600; color: var(--giz-2); }
+.cri-origem summary:hover, .cri-origem details[open] summary { color: var(--giz); }
+.cri-origem details p { margin: 0; padding: 0 .8rem .7rem; font-size: .88rem; line-height: 1.5; }
