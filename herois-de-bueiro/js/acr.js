@@ -26,6 +26,47 @@
   const nexIdx = h => Math.max(1, A.NEXES.filter(x => x <= (h.nex | 0)).length);
   const grau = (h, id) => Math.max(0, Math.min(4, ((h.pericias || {})[id] | 0)));
   const bonusPer = (h, id) => BON[grau(h, id)] + (((h.perOutros || {})[id]) | 0);
+  // Regra opcional (SaH): nível e NEX separados. h.nex continua guardando o degrau da classe (nível = NEX ÷ 5)
+  // e h.expo guarda o NEX como exposição ao Outro Lado. Assim dá para ligar e desligar sem perder nada.
+  const sep = h => h.modoNex === 'sep';
+  const expo = h => Math.max(0, Math.min(99, h.expo | 0));
+  const nivelDe = n => A.NEXES.indexOf(n) + 1;
+  const degrau = (h, n) => (sep(h) ? 'nível ' + nivelDe(n) : 'NEX ' + n + '%');
+  const emNivel = (h, t) => (sep(h) ? String(t || '').replace(/NEX (\d+)%/g, (m, n) => (A.NEXES.includes(+n) ? 'nível ' + nivelDe(+n) : m)) : t || '');
+  const ALTERACOES = [
+    [25, '', 'Ocultismo mesmo sem treino (+2 se for treinado). −5 em Diplomacia, Enganação ou Intimidação (escolha).'],
+    [35, '', 'Some um atributo, menos Presença, no total de PE (anote em PE extra). −5 em Atletismo, Fortitude ou Reflexos (escolha).'],
+    [50, '', 'Na próxima vez que Transcender, ganha afinidade com um elemento e passa a sofrer as alterações dele.'],
+    [60, 'Sangue', '+1 dado em Sobrevivência e imune a calor e frio extremos. Não pode mais escolher 10.'],
+    [75, 'Sangue', 'Conjura Aprimorar Físico em si (−1 PE se já conhece). −1 dado em Ciências, Medicina e Tecnologia.'],
+    [90, 'Sangue', 'Conjura Forma Monstruosa (−1 PE se já conhece); +2 PE tiram as penalidades enquanto durar. A penalidade de 75% vai a −2 dados.'],
+    [60, 'Morte', '+1 dado em Iniciativa e Reflexos. −1 dado em Diplomacia e Intuição.'],
+    [75, 'Morte', 'Conjura Velocidade Mortal (−1 PE se já conhece). A penalidade vai a −2 dados e inclui Enganação e Intimidação.'],
+    [90, 'Morte', 'Não pode ser surpreendido e age sabendo o que farão os mais lentos. Perde 3 PE na primeira conversa com alguém em cada cena.'],
+    [60, 'Conhecimento', 'Enxerga auras como em Terceiro Olho (−1 PE se já conhece). Fica sempre ofuscado.'],
+    [75, 'Conhecimento', 'Sente perigos como em Detecção de Ameaças (−1 PE se já conhece). A penalidade de ofuscado vai a −2 dados.'],
+    [90, 'Conhecimento', 'Conjura Vidência sem superfície reflexiva (−1 PE se já conhece). Fora da escuridão, fica cego.'],
+    [60, 'Energia', 'Conjura Coincidência Forçada (−1 PE se já conhece). Role 1d6 por cena: 1 ruído, −1 dado em Presença · 2 o mestre pode trocar o alvo de uma ação no par ou ímpar · 3 um tique obrigatório, ou −1 SAN · 4 confuso por 1 rodada · 5 um número maldito no d20 causa 1d6 de Energia em volta · 6 nada.'],
+    [75, 'Energia', 'Conjura Tela de Ruído (−1 PE se já conhece). Os efeitos do 1d6 pioram.'],
+    [90, 'Energia', 'Conjura Salto Fantasma (−1 PE se já conhece). Não precisa falar para conjurar; digitando o ritual, DT +2. Os efeitos do 1d6 pioram de novo.'],
+  ];
+  const MARCOS_EXPO = [25, 35, 50, 60, 75, 90];
+  // Sobe a exposição e diz qual alteração chegou.
+  function expor(h, q) {
+    const a = expo(h); h.expo = Math.max(0, Math.min(99, a + q));
+    const novos = MARCOS_EXPO.filter(x => x > a && x <= h.expo);
+    return `NEX ${a}% → ${h.expo}%.` + (novos.length ? ` Alteração de NEX ${novos.join('% e ')}%: veja na aba Progressão. Você também pode Transcender.` : '');
+  }
+  const ganhoRitual = (h, c) => (sep(h) && c ? ' ' + expor(h, c) : '');
+  function painelExpo(h) {
+    const e = expo(h), prox = MARCOS_EXPO.find(x => x > e), vale = ALTERACOES.filter(([n, el]) => n <= e && (!el || el === h.afinidade));
+    return `<div class="bloco acr-expo"><div class="bloco-topo"><h3>Exposição ao Outro Lado</h3><span class="pontos">NEX ${e}%</span></div>
+      <p class="dica">O NEX não sobe com o nível, só com o contato com o paranormal${prox ? `. Próxima alteração em <b>${prox}%</b>` : ''}.</p>
+      <div class="comp-btns">${[[1, 'Moderada', 'mexer com a origem do paranormal ou lugar com Membrana danificada'], [2, 'Profunda', 'contato direto com criatura até VD 300'], [5, 'Total', 'Membrana arruinada ou criatura acima de VD 300'], [-1, 'Corrigir', 'tirar 1%']].map(([q, n, t]) => `<button type="button" class="btn pequeno" data-act="acr-expor" data-q="${q}" title="${t}">${n} ${q > 0 ? '+' : '−'}${Math.abs(q)}%</button>`).join('')}</div>
+      <p class="dica">Moderada: mexer com a origem ou lugar danificado. Profunda: criatura até VD 300. Total: Membrana arruinada ou criatura maior. Ritual adicionado do livro já soma o círculo sozinho.</p>
+      ${vale.length ? `<ul class="prog-inicio">${vale.map(([n, el, t]) => `<li><b>${n}%${el ? ' · ' + el : ''}:</b> ${esc(t)}</li>`).join('')}</ul>` : '<p class="dica">Nenhuma alteração ainda.</p>'}
+      ${vale.length ? `<div class="comp-btns">${botaoLivro('paranormais', 'Transcender: pegar poder paranormal')}</div>` : ''}${e >= 60 && !h.afinidade ? '<p class="regra">Escolha a afinidade no topo da ficha para ver as alterações do elemento.</p>' : ''}</div>`;
+  }
   const proxNex = n => A.NEXES.find(x => x > (n | 0));
   // Perícias que a origem dá (pelos nomes no texto).
   const perDaOrigem = o => (o ? PER.filter(p => new RegExp('\\b' + p.nome + '\\b', 'i').test(o.pericias)).map(p => p.id) : []);
@@ -113,7 +154,7 @@
     return {
       pvMax: v ? o.pvMax | 0 : d.pvMax, manaMax: v ? o.manaMax | 0 : d.manaMax, def: v ? o.defesa | 0 : d.defesa, dureza: 0, agi: val(o, 'AGI'), ordemClasse: 0,
       linha: v ? (o.categoria || 'Ameaça') + (o.vd ? ' · VD ' + o.vd : '') : nomeClasse(o),
-      numeros: v ? [['Defesa', o.defesa | 0], ['VD', o.vd | 0], ['Desl.', o.desl || '9m']] : [['Defesa', d.defesa], [d.mund ? 'Nível' : 'NEX', d.mund ? d.n : (o.nex | 0) + '%'], ['Limite PE', d.limite], ['SAN', sanAtual(o, d) + '/' + d.sanMax]],
+      numeros: v ? [['Defesa', o.defesa | 0], ['VD', o.vd | 0], ['Desl.', o.desl || '9m']] : [['Defesa', d.defesa], [d.mund ? 'Nível' : sep(o) ? 'Nível · NEX' : 'NEX', d.mund ? d.n : sep(o) ? d.n + ' · ' + expo(o) + '%' : (o.nex | 0) + '%'], ['Limite PE', d.limite], ['SAN', sanAtual(o, d) + '/' + d.sanMax]],
       testes, escudo: testes.slice(0, 5).concat(testes.filter(t => /percep|iniciat|vontade|reflex|fortit/i.test(t.id)).slice(0, 3)),
       ataques: ataquesDe(o).map(a => ({ nome: a.nome, sub: `${a.q}d20+${a.b} · dano ${a.dano}${a.bd ? ' + ' + a.bd : ''} · ${a.crit.margem}/x${a.crit.mult}${a.obs ? ' · ' + a.obs : ''}` })),
       poderes: (v ? o.poderes || [] : (o.habilidades || []).concat(o.rituais || []).filter(x => x.custo)).map(p => ({ nome: p.nome || 'Habilidade', custo: p.custo | 0, desc: p.desc || '' })),
@@ -132,7 +173,7 @@
   const PATENTES = [[200, 'Agente de Elite', [3, 3, 3, 2], 'ilimitado'], [100, 'Oficial de Operações', [3, 3, 2, 1], 'alto'], [50, 'Agente Especial', [3, 2, 1, 0], 'médio'], [20, 'Operador', [3, 1, 0, 0], 'médio'], [0, 'Recruta', [2, 0, 0, 0], 'baixo']];
   const patOP = h => PATENTES.find(p => (h.pp | 0) >= p[0]) || PATENTES[4];
   const patenteDe = h => (h.prog === 'OP' ? patOP(h)[1] : patente(h.nex | 0));
-  const nomeClasse = h => { const c = cls(h); return [c ? c.nome : 'Sem classe', ehMundano(h) ? rotNivel(c || { porNivel: true }, h.nivel | 0 || 1) : 'NEX ' + (h.nex | 0) + '%', h.trilha, h.origem].filter(Boolean).join(' · '); };
+  const nomeClasse = h => { const c = cls(h); return [c ? c.nome : 'Sem classe', ehMundano(h) ? rotNivel(c || { porNivel: true }, h.nivel | 0 || 1) + (sep(h) ? ' · NEX ' + expo(h) + '%' : '') : sep(h) ? 'Nível ' + nexIdx(h) + ' · NEX ' + expo(h) + '%' : 'NEX ' + (h.nex | 0) + '%', h.trilha, h.origem].filter(Boolean).join(' · '); };
 
   function pentagono(o) {
     const pos = [[160, 30], [282, 118], [236, 262], [84, 262], [38, 118]];
@@ -166,7 +207,7 @@
     }
     if (c && !d.mund && (h.nex | 0) >= 10 && c.trilhas.length && !h.trilha) p.push('escolha a trilha');
     if (c && c.trilhaNiveis && d.n >= c.trilhaNiveis[0] && !h.trilha) p.push('escolha a trilha');
-    if (!d.mund && (h.nex | 0) >= 50 && !h.afinidade) p.push('escolha a afinidade (NEX 50%)');
+    if (!sep(h) && !d.mund && (h.nex | 0) >= 50 && !h.afinidade) p.push('escolha a afinidade (NEX 50%)');
     return p;
   }
 
@@ -185,9 +226,11 @@
           <div class="ficha-sel acr-sel">
             <label class="campo"><span>Classe</span><select id="a-classe" data-f="classe" data-re>${opcoes(A.CLASSES.map(x => [x.id, x.nome]), h.classe, 'Escolha…')}</select></label>
             ${d.mund ? `<label class="campo"><span>${esc(c && c.nomeNivel || 'Nível')}</span><input id="a-nivel" type="number" min="1" max="${c && c.maxNivel || 10}" data-f="nivel" data-re value="${d.n}"></label>`
-              : `<label class="campo"><span>NEX</span><select id="a-nex" data-f="nex" data-num data-re>${opcoes(A.NEXES.map(n => [n, n + '%']), h.nex | 0)}</select></label>`}
+              : `<label class="campo"><span>${sep(h) ? 'Nível' : 'NEX'}</span><select id="a-nex" data-f="nex" data-num data-re>${opcoes(A.NEXES.map((n, i) => [n, sep(h) ? i + 1 : n + '%']), h.nex | 0)}</select></label>`}
+            ${sep(h) ? `<label class="campo"><span>NEX (exposição) %</span><input id="a-expo" type="number" min="0" max="99" data-f="expo" data-re value="${expo(h)}"></label>` : ''}
+            <label class="campo"><span>Evolução</span><select id="a-modonex" data-f="modoNex" data-re>${opcoes([['', 'Só NEX'], ['sep', 'Nível e NEX separados']], h.modoNex || '')}</select></label>
             <label class="campo"><span>Origem</span><select id="a-origem" data-f="origem" data-re>${opcoesLivro(A.ORIGENS, o ? o.n : h.origem, 'Escolha…')}</select></label>
-            ${c && c.trilhas.length ? `<label class="campo"><span>Trilha</span><select id="a-trilha" data-f="trilha" data-re>${opcoesLivro(c.trilhas, h.trilha, c.trilhaNiveis ? (d.n >= 2 ? 'Escolha…' : 'no 2º estágio') : (h.nex | 0) >= 10 ? 'Escolha…' : 'em NEX 10%')}</select></label>` : ''}
+            ${c && c.trilhas.length ? `<label class="campo"><span>Trilha</span><select id="a-trilha" data-f="trilha" data-re>${opcoesLivro(c.trilhas, h.trilha, c.trilhaNiveis ? (d.n >= 2 ? 'Escolha…' : 'no 2º estágio') : (h.nex | 0) >= 10 ? 'Escolha…' : 'em ' + degrau(h, 10))}</select></label>` : ''}
             ${c && c.livro ? `<label class="campo"><span>Progressão</span><select id="a-prog" data-f="prog" data-re>${opcoes([['OP', 'Livro de Regras'], ['Acr', 'Achromatopsia']], h.prog || 'Acr')}</select></label>` : ''}
             <label class="campo"><span>Afinidade</span><select id="a-afin" data-f="afinidade" data-re>${opcoes(ELEMENTOS, h.afinidade, 'Nenhuma')}</select></label>
           </div></div>
@@ -201,13 +244,13 @@
           ${pentagono(h)}
           <div class="acr-numeros">${[['Defesa', d.defesa], ['Limite PE', d.limite], ['DT ritual', d.dtRitual], [d.mund ? (c && c.nomeNivel) || 'Nível' : 'Patente', d.mund ? d.n : patenteDe(h)]].map(([r, v]) => `<div><small>${r}</small><b>${v}</b></div>`).join('')}</div>
           <div class="recursos"><h4>Vida (PV)</h4>${UI.barra('pv', pvAtual(h, d), d.pvMax, 'heroi:' + h.id)}<h4>Esforço (PE)</h4>${UI.barra('mana', peAtual(h, d), d.manaMax, 'heroi:' + h.id)}<h4>Sanidade (SAN)</h4>${san(h, d)}</div>
-          ${c ? `<p class="dica">${esc(c.nome)}: PV ${c.pv[0]}+VIG (+${c.pv[1]}${c.semAttr ? '' : '+VIG'}), PE ${c.pe[0]}+PRE (+${c.pe[1]}${c.semAttr ? '' : '+PRE'}), SAN ${c.san[0]} (+${c.san[1]}) ${c.porNivel ? 'por ' + (c.nomeNivel || 'nível').toLowerCase() : 'por NEX'}.</p>` : ''}
+          ${c ? `<p class="dica">${esc(c.nome)}: PV ${c.pv[0]}+VIG (+${c.pv[1]}${c.semAttr ? '' : '+VIG'}), PE ${c.pe[0]}+PRE (+${c.pe[1]}${c.semAttr ? '' : '+PRE'}), SAN ${c.san[0]} (+${c.san[1]}) ${c.porNivel ? 'por ' + (c.nomeNivel || 'nível').toLowerCase() : sep(h) ? 'por nível' : 'por NEX'}.</p>` : ''}
           <div class="condicoes" aria-label="Condições">${CONDICOES.map(x => `<button class="cond ${(h.condicoes || []).includes(x) ? 'on' : ''}" data-act="condicao" data-v="${x}" aria-pressed="${(h.condicoes || []).includes(x)}">${x}</button>`).join('')}</div>
         </div>
         <div class="col-meio">
           <div class="bloco"><div class="bloco-topo"><h3>Atributos</h3><span class="pontos ${sA < 0 ? 'ruim' : sA === 0 ? 'ok' : ''}">${d.gastoAttr} / ${d.ptsAttr} pts</span></div>
             <div class="tabela-rolagem"><table class="tabela-attr"><tbody>${ATTRS.map(([a, n]) => `<tr><th scope="row">${n}</th><td>${passo('attrs.' + a, val(h, a), n, 6)}</td><td><button class="btn-dado" data-act="rolar-attr" data-attr="${a}">${dTxt(val(h, a))}</button></td></tr>`).join('')}</tbody></table></div>
-            <p class="dica">Todos começam em 1 com ${c && c.ptsBase || 4} pontos; baixar um para 0 dá +1 ponto; máximo 3 na criação. Aumentos em NEX 20, 50, 80 e 95% (até 5). Teste: role tantos d20 quanto o atributo e fique com o maior; com 0, role 2d20 e fique com o menor.</p></div>
+            <p class="dica">Todos começam em 1 com ${c && c.ptsBase || 4} pontos; baixar um para 0 dá +1 ponto; máximo 3 na criação. ${sep(h) ? 'Aumentos nos níveis 4, 10, 16 e 19' : 'Aumentos em NEX 20, 50, 80 e 95%'} (até 5). Teste: role tantos d20 quanto o atributo e fique com o maior; com 0, role 2d20 e fique com o menor.</p></div>
           ${bonusBarra(estado)}
           <div class="bloco"><div class="bloco-topo"><h3>Perícias</h3><span class="pontos">${PER.filter(p => grau(h, p.id) > 0).length} treinadas</span></div>
             <div class="tabela-rolagem"><table class="tabela-attr pericias acr-per"><thead><tr><th>Perícia</th><th>Grau</th><th>Outros</th><th>Total</th><th></th></tr></thead><tbody>${PER.map(p => `<tr class="${grau(h, p.id) ? 'treinada' : ''}">
@@ -220,7 +263,7 @@
         </div>
         <div class="col-dir">
           <div class="abas" role="tablist">${[['combate', 'Combate'], ['habilidades', 'Habilidades'], ['rituais', 'Rituais'], ['inventario', 'Inventário'], ['progressao', 'Progressão'], ['pessoal', 'Pessoal']].map(([k, n]) => `<button role="tab" aria-selected="${aba === k}" class="aba ${aba === k ? 'ativa' : ''}" data-act="aba" data-aba="${k}">${n}</button>`).join('')}</div>
-          <div class="aba-corpo">${aba === 'progressao' ? HB.progressaoHTML(h, HB.Sistemas.de(h), d) : abaFicha(h, aba, d, c, o)}</div>
+          <div class="aba-corpo">${aba === 'progressao' ? (sep(h) ? painelExpo(h) : '') + HB.progressaoHTML(h, HB.Sistemas.de(h), d) : abaFicha(h, aba, d, c, o)}</div>
         </div>
       </div></section>`;
   }
@@ -278,15 +321,16 @@
   function itensDe(dest, h) {
     const c = cls(h) || {}, tr = (c.trilhas || []).find(t => t.n === h.trilha);
     const hab = (n, t, s, f) => ({ n, s, t, f, add: x => (x.habilidades = (x.habilidades || []).concat({ nome: n, custo: (t.match(/(\d+) PE/) || [])[1] | 0, desc: t })) });
-    if (dest === 'poderes') return (c.poderes || []).map(p => hab(p.n, porReq(p.req) + p.t, (c.nome || '') + ' · poder' + (p.req ? ' · ' + p.req : ''), p.f)).concat(c.porNivel && !c.semAttr ? [] : A.PODERES_GERAIS.map(p => hab(p.n, porReq(p.req) + p.t, 'Poder geral' + (p.req ? ' · ' + p.req : ''), p.f)));
+    const rq = p => emNivel(h, p.req), semTr = p => !(sep(h) && p.n === 'Transcender');
+    if (dest === 'poderes') return (c.poderes || []).filter(semTr).map(p => hab(p.n, porReq(rq(p)) + p.t, (c.nome || '') + ' · poder' + (p.req ? ' · ' + rq(p) : ''), p.f)).concat(c.porNivel && !c.semAttr ? [] : A.PODERES_GERAIS.map(p => hab(p.n, porReq(rq(p)) + p.t, 'Poder geral' + (p.req ? ' · ' + rq(p) : ''), p.f)));
     if (dest === 'trilha') return (c.habs || []).map(x => hab(x[0], x[1], (c.nome || '') + ' · habilidade de classe')).concat((c.transfig || []).map(x => hab('Transfiguração: ' + x[0], x[1], 'Demi-Besta · membro')))
-      .concat((tr ? [tr] : c.trilhas || []).flatMap(t => t.habs.map(x => hab(x.n, x.t, t.n + ' · ' + rotNivel(c, x.nex), t.f)))).concat(c.viraAgente ? [hab('Virar agente', c.viraAgente, c.nome)] : []);
+      .concat((tr ? [tr] : c.trilhas || []).flatMap(t => t.habs.map(x => hab(x.n, x.t, t.n + ' · ' + (c.porNivel ? rotNivel(c, x.nex) : degrau(h, x.nex)), t.f)))).concat(c.viraAgente ? [hab('Virar agente', c.viraAgente, c.nome)] : []);
     if (dest === 'paranormais') return A.PODERES.map(p => hab(p.n, porReq(p.req) + p.t + (p.afin ? ' Afinidade: ' + p.afin : ''), p.el + (p.autor ? ' · por ' + p.autor : ''), p.f));
     if (dest === 'narrativas') return A.NARRATIVAS.map(x => hab(x.n, x.t, 'Habilidade narrativa' + (x.autor ? ' · por ' + x.autor : ''), x.f));
     if (dest === 'origens') return A.ORIGENS.map(x => hab(x.poder, x.t, 'Origem ' + x.n + ' · perícias: ' + x.pericias, x.f));
     if (dest === 'rituais') { const d = derivados(h);
       return A.RITUAIS.map(r => ({ n: r.n, f: r.f, s: r.el.join('/') + ' · ' + r.c + 'º círculo' + (r.c > d.circ ? ' (ainda não liberado)' : '') + ' · ' + r.ficha, t: r.t + (r.dis ? ' Discente: ' + r.dis : '') + (r.ver ? ' Verdadeiro: ' + r.ver : ''),
-        add: x => (x.rituais = (x.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: r.c, custo: A.CUSTO_CIRCULO[r.c], ficha: r.ficha, desc: r.t + (r.dis ? '\nDiscente ' + r.dis : '') + (r.ver ? '\nVerdadeiro ' + r.ver : '') })) })); }
+        add: x => (x.rituais = (x.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: r.c, custo: A.CUSTO_CIRCULO[r.c], ficha: r.ficha, desc: r.t + (r.dis ? '\nDiscente ' + r.dis : '') + (r.ver ? '\nVerdadeiro ' + r.ver : '') }), ganhoRitual(x, r.c)) })); }
     const inv = (n, s, t, cat, esp, f) => ({ n, s, t, f, add: x => (x.inventario = (x.inventario || []).concat({ nome: n, qtd: 1, cat, esp: esp == null ? 1 : esp, desc: t })) });
     if (dest === 'armas') return A.ARMAS.map(a => ({ n: a.n, f: a.f, s: a.g, t: textoArma(a), add: x => {
       const fogo = /fogo/.test(a.g), disp = /disparo/.test(a.g), arr = /arremesso/.test(a.g), agil = /Ágil/.test(a.t);
@@ -319,8 +363,9 @@
     'acr-fonte'(el) { fonteComp = el.dataset.v || ''; render(); },
     'acr-livro'(el) {
       const x = docDe(el); if (!x || el.closest('.leitura')) return;
-      seletor(el.dataset.dest, x.o, e => { e.add(x.o); S.salvar(x.col, x.o, 200); render(); UI.aviso(e.n + ' adicionado.', 'info'); });
+      seletor(el.dataset.dest, x.o, e => { const extra = e.add(x.o); S.salvar(x.col, x.o, 200); render(); UI.aviso(e.n + ' adicionado.' + (typeof extra === 'string' ? extra : ''), 'info'); });
     },
+    'acr-expor'(el) { const x = docDe(el); if (!x || el.closest('.leitura')) return; const m = expor(x.o, +el.dataset.q); S.salvar(x.col, x.o, 200); render(); UI.aviso(m, 'info'); },
     'acr-san'(el) { const x = docDe(el); if (!x) return; const d = derivados(x.o); x.o.san = Math.max(0, Math.min(d.sanMax, sanAtual(x.o, d) + +el.dataset.d)); S.salvar(x.col, x.o, 200); render(); },
     'acr-usar'(el) {
       const x = docDe(el); if (!x) return; const it = (x.o[el.dataset.campo] || [])[+el.dataset.i], d = derivados(x.o), pe = peAtual(x.o, d), c = it.custo | 0;
@@ -350,6 +395,7 @@
     return [passoIdentidade(sis),
       { titulo: 'Classe', html: h => cartoes(A.CLASSES.map(c => ({ id: c.id, nome: c.nome, sub: `PV ${c.pv[0]}+VIG · PE ${c.pe[0]}+PRE · SAN ${c.san[0]} · ${c.livro ? 'Livro de Regras' : fonteDe(c)}`, desc: 'Perícias: ' + c.pericias + '. ' + c.profs + '.' })), 'classe', h.classe || '')
           + ((A.classe(h.classe) || {}).livro ? `<h3>Como o personagem evolui</h3>${cartoes([{ id: 'OP', nome: 'Livro de Regras', sub: 'Recomendado', desc: 'Progressão oficial: um poder em NEX 15, 30, 45, 60, 75 e 90%.' }, { id: 'Acr', nome: 'Achromatopsia', sub: 'Suplemento de fãs', desc: 'Mais poderes por NEX, habilidades novas e o grau Mestre.' }], 'prog', h.prog || 'Acr')}` : '')
+          + (cls(h) ? `<h3>Nível e NEX</h3>${cartoes([{ id: '', nome: 'Só NEX', sub: 'Padrão do livro', desc: 'O NEX é tudo: experiência e exposição ao paranormal.' }, { id: 'sep', nome: 'Nível e NEX separados', sub: 'Opcional · Sobrevivendo ao Horror', desc: 'O nível dá PV, PE, SAN, poderes e trilha. O NEX começa em 0% e só sobe com o contato com o Outro Lado, trazendo alterações.' }], 'modoNex', h.modoNex || '')}` : '')
           + (cls(h) ? `<div class="cri-desc"><b>${esc(cls(h).nome)} no começo</b>${(cls(h).habs || []).slice(0, 2).map(x => `<p><b>${esc(x[0])}.</b> ${esc(x[1])}</p>`).join('')}</div>` : ''),
         valido: h => (cls(h) ? ok(cls(h).nome + ' escolhido.') : falta('Escolha uma classe.')) },
       { titulo: 'Origem', html: h => { const o = origem(h), f = (h._busca || '').toLowerCase();
@@ -375,7 +421,7 @@
           if (!okFixas) return falta('Escolha uma perícia de cada grupo da classe.');
           return (k.livres || []).length < livresMax(h) ? ok('Faltam ' + (livresMax(h) - (k.livres || []).length) + ' livres (dá para escolher depois).') : ok('Perícias prontas.'); } },
       { titulo: 'Começo da classe', html: h => { const c = cls(h) || {}, k = cri(h);
-          let x = `<div class="cri-desc"><b>${rotNivel(c, c.porNivel ? 1 : 5)}</b><p>${esc((c.tabela || {})[c.porNivel ? 1 : 5] || '')}</p>${(c.habs || []).filter(([n]) => /Ataque Especial|Eclético|Perito|Escolhido|Arsenal Maldito|Preciso|Transfiguração|Empenho|Crescendo/.test(n)).map(([n, t]) => `<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>`;
+          let x = `<div class="cri-desc"><b>${c.porNivel ? rotNivel(c, 1) : sep(h) ? 'Nível 1' : 'NEX 5%'}</b><p>${esc((c.tabela || {})[c.porNivel ? 1 : 5] || '')}</p>${(c.habs || []).filter(([n]) => /Ataque Especial|Eclético|Perito|Escolhido|Arsenal Maldito|Preciso|Transfiguração|Empenho|Crescendo/.test(n)).map(([n, t]) => `<p><b>${esc(n)}.</b> ${esc(t)}</p>`).join('')}</div>`;
           if (c.id === 'ocultista') x += `<h3>3 rituais de 1º círculo <small>${(k.rituais || []).length}/3</small></h3>${chips(A.RITUAIS.filter(r => r.c === 1).map(r => ({ id: r.n, nome: r.n + ' (' + r.el.join('/') + ')' })), '_cri.rituais', k.rituais || [], 3)}`;
           if (c.id === 'especialista') x += `<h3>Perito: 2 perícias treinadas <small>${(k.perito || []).length}/2</small></h3>${chips(PER.filter(p => !['luta', 'pontaria'].includes(p.id)).map(p => ({ id: p.id, nome: p.nome })), '_cri.perito', k.perito || [], 2)}`;
           if (c.id === 'portador') x += `<h3>Preciso para o Trabalho: uma perícia</h3>${chips(PER.map(p => ({ id: p.id, nome: p.nome })), '_cri.preciso', k.preciso || [], 1)}`;
@@ -406,6 +452,7 @@
     if (k.poder) { const p = (c.poderes || []).find(x => x.n === k.poder); if (p) add(p.n, p.t); }
     (k.rituais || []).forEach(n => { const r = A.RITUAIS.find(x => x.n === n); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: r.t }); });
     if (h.origem === 'Afetado' && !h.afinidade) h.afinidade = '';
+    if (sep(h)) h.expo = (h.rituais || []).reduce((s, x) => s + (x.circulo | 0), 0); // rituais iniciais também expõem
     delete h._busca; h.pv = null; h.mana = null; h.san = null;
   }
 
@@ -421,7 +468,7 @@
       !quer && hb ? `<div class="cri-marco"><b>${esc(hb.n)}</b><p>${esc(hb.t)}</p></div>` : '',
       !quer && n === 2 && tr && tr.n === 'Esperto' ? `<h3>Perícia treinada a mais</h3>${chips(leigo.map(p => ({ id: p.id, nome: p.nome })), 'novas', t.novas || [], 1)}` : '',
       !quer && n === 3 ? `<h3>Aumento de atributo (máx. 3)</h3>${cartoes(ATTRS.map(([a, nm]) => ({ id: a, nome: nm, sub: val(h, a) + ' → ' + Math.min(3, val(h, a) + 1) })), 'attr', t.attr || '')}` : '',
-      `<h3>${fim ? 'Treinamento especial' : 'Ou entre na Ordem agora'} <small>vira agente de NEX 5%</small></h3>${cartoes((fim ? [] : [{ id: '', nome: 'Continuar sobrevivente' }]).concat(Object.entries(TREINO).map(([id, [pv, pe, sn]]) => ({ id, nome: A.classe(id).nome, desc: [pv && '+' + pv + ' PV', pe && '+' + pe + ' PE', sn && '+' + sn + ' SAN'].filter(Boolean).join(', ') + '. ' + { combatente: 'Fortitude ou Reflexos e Luta ou Pontaria.', especialista: '6 perícias.', ocultista: 'Ocultismo, Vontade e mais 2; 3 rituais.' }[id] }))), 'vira', t.vira || '')}`,
+      `<h3>${fim ? 'Treinamento especial' : 'Ou entre na Ordem agora'} <small>vira agente de ${degrau(h, 5)}</small></h3>${cartoes((fim ? [] : [{ id: '', nome: 'Continuar sobrevivente' }]).concat(Object.entries(TREINO).map(([id, [pv, pe, sn]]) => ({ id, nome: A.classe(id).nome, desc: [pv && '+' + pv + ' PV', pe && '+' + pe + ' PE', sn && '+' + sn + ' SAN'].filter(Boolean).join(', ') + '. ' + { combatente: 'Fortitude ou Reflexos e Luta ou Pontaria.', especialista: '6 perícias.', ocultista: 'Ocultismo, Vontade e mais 2; 3 rituais.' }[id] }))), 'vira', t.vira || '')}`,
       t.vira === 'combatente' ? A.classe('combatente').fixas.map(g => `<h3>Escolha uma</h3>${chips(g.map(id => ({ id, nome: perDe(id).nome })), 'fixas', t.fixas || [], 0)}`).join('') : '',
       t.vira === 'especialista' ? `<h3>6 perícias</h3>${chips(leigo.map(p => ({ id: p.id, nome: p.nome })), 'per', t.per || [], 6)}` : '',
       t.vira === 'ocultista' ? `<h3>Mais 2 perícias</h3>${chips(leigo.filter(p => !/^(ocultismo|vontade)$/.test(p.id)).map(p => ({ id: p.id, nome: p.nome })), 'per', t.per || [], 2)}<h3>3 rituais de 1º círculo</h3>${chips(A.RITUAIS.filter(r => r.c === 1).map(r => ({ id: r.n, nome: r.n + ' (' + r.el.join('/') + ')' })), 'rits', t.rits || [], 3)}` : ''],
@@ -441,7 +488,7 @@
         h.pvExtra = antes.pvMax + b[0] - dep.pvMax; h.peExtra = antes.manaMax + b[1] - dep.manaMax; h.sanExtra = antes.sanMax + b[2] - dep.sanMax;
         (t.fixas || []).concat(t.per || [], vira.id === 'ocultista' ? ['ocultismo', 'vontade'] : []).forEach(id => { h.pericias[id] = Math.max(1, grau(h, id)); });
         cls(h).habs.filter(([x]) => /Ataque Especial|Eclético|Perito/.test(x)).forEach(([x, y]) => add(x, y));
-        (vira.id === 'ocultista' ? t.rits || [] : []).forEach(x => { const r = A.RITUAIS.find(y => y.n === x); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: r.t }); });
+        (vira.id === 'ocultista' ? t.rits || [] : []).forEach(x => { const r = A.RITUAIS.find(y => y.n === x); if (r) h.rituais = (h.rituais || []).concat({ nome: r.n, el: r.el.join('/'), circulo: 1, custo: 1, ficha: r.ficha, desc: r.t }), ganhoRitual(h, 1); });
       } };
   }
   function nivelPlano(h, t, X) {
@@ -465,16 +512,16 @@
         } };
     }
     const n = proxNex(h.nex), tab = (c.tabela || {})[n] || '';
-    if (!n) return { titulo: 'NEX máximo', max: true, itens: [], valido: () => falta('NEX 99% é o máximo.'), aplicar() {} };
+    if (!n) return { titulo: sep(h) ? 'Nível máximo' : 'NEX máximo', max: true, itens: [], valido: () => falta(sep(h) ? 'Nível 20 é o máximo.' : 'NEX 99% é o máximo.'), aplicar() {} };
     const pod = (c.podNex || []).includes(n), trilhaNova = TRILHA_NEX.includes(n), aum = AUM_NEX.includes(n), gr = GRAU_NEX.includes(n);
     const chave = /treinamento marcial|estudo da membrana|acostumar|graduação profissional/i.test(tab), mestrado = c.id === 'especialista' && n === 95 && !c.livroOP;
-    const afin = n === 50 && !h.afinidade, ritual = c.rituais;
+    const afin = n === 50 && !h.afinidade && !sep(h), ritual = c.rituais;
     const tr = (c.trilhas || []).find(x => x.n === (h.trilha || t.trilha)), habTr = tr && tr.habs.find(x => x.nex === n || (n === 50 && x.nex === 50));
     const qGrau = (c.grau || GRAU_QTD[c.id] || 2) + val(h, 'INT'), tre = PER.filter(p => grau(h, p.id) >= 1 && grau(h, p.id) < (n >= 70 ? 3 : 2));
     const circ = n >= 85 ? 4 : n >= 55 ? 3 : n >= 25 ? 2 : 1;
-    const todosPod = (c.poderes || []).concat(A.PODERES_GERAIS.filter(g => !(c.poderes || []).some(p => p.n === g.n)));
-    const opPod = (p, sel) => `<option value="${esc(p.n)}" ${sel === p.n ? 'selected' : ''}>${esc(p.n)}${p.req ? ' — ' + esc(p.req) : ''}</option>`;
-    const gruposPod = sel => Object.entries(A.FONTES).map(([k, nm]) => { const xs = (c.poderes || []).filter(p => p.f === k); return xs.length ? `<optgroup label="${esc(nm)}">${xs.map(p => opPod(p, sel)).join('')}</optgroup>` : ''; }).join('')
+    const pods = (c.poderes || []).filter(p => !(sep(h) && p.n === 'Transcender')), todosPod = pods.concat(A.PODERES_GERAIS.filter(g => !(c.poderes || []).some(p => p.n === g.n)));
+    const opPod = (p, sel) => `<option value="${esc(p.n)}" ${sel === p.n ? 'selected' : ''}>${esc(p.n)}${p.req ? ' — ' + esc(emNivel(h, p.req)) : ''}</option>`;
+    const gruposPod = sel => Object.entries(A.FONTES).map(([k, nm]) => { const xs = pods.filter(p => p.f === k); return xs.length ? `<optgroup label="${esc(nm)}">${xs.map(p => opPod(p, sel)).join('')}</optgroup>` : ''; }).join('')
       + `<optgroup label="Poderes gerais (Sobrevivendo ao Horror)">${A.PODERES_GERAIS.filter(g => !(c.poderes || []).some(p => p.n === g.n)).map(p => opPod(p, sel)).join('')}</optgroup>`;
     const ops = gruposPod(t.poder), pEsc = t.poder && todosPod.find(p => p.n === t.poder);
     // Versatilidade: um poder ou a primeira habilidade de outra trilha.
@@ -483,12 +530,12 @@
     const ritOps = A.RITUAIS.filter(r => r.c <= circ).map(r => `<option value="${esc(r.n)}" ${t.ritual === r.n ? 'selected' : ''}>${r.c}º · ${esc(r.n)} (${esc(r.el.join('/'))})</option>`).join('');
     const rEsc = t.ritual && A.RITUAIS.find(r => r.n === t.ritual);
     const chaveIds = (c.chave || '').split('|').filter(Boolean), chaveId = chaveIds.sort((a, b) => grau(h, b) - grau(h, a))[0];
-    return { titulo: `Subir para NEX ${n}%`, itens: [
-      `<div class="cri-resumo">${linha('Ganhos da tabela', esc(tab))}${linha('PV', '+' + (c.pv[1] + val(h, 'VIG')))}${linha('PE', '+' + (c.pe[1] + val(h, 'PRE')))}${linha('SAN', '+' + c.san[1])}${linha('Limite de PE', n >= 99 ? 20 : n / 5)}${c.livroOP ? '' : linha('Patente sugerida', patente(n))}</div>`,
-      trilhaNova && !h.trilha && (c.trilhas || []).length ? `<h3>Escolha a trilha</h3>${cartoes(c.trilhas.map(x => ({ id: x.n, nome: x.n, sub: comFonte(x.especial || (x.autor ? 'por ' + x.autor : ''), x), desc: x.desc + ' NEX 10%: ' + x.habs[0].n + '.' })), 'trilha', t.trilha || '')}` : '',
-      habTr ? `<div class="cri-marco"><b>Trilha ${esc(tr.n)} · ${esc(habTr.n)} (NEX ${habTr.nex}%)</b><p>${esc(habTr.t)}</p><small>Entra sozinha na aba Habilidades.</small></div>` : '',
+    return { titulo: `Subir para ${degrau(h, n)}`, itens: [
+      `<div class="cri-resumo">${linha('Ganhos da tabela', esc(sep(h) ? tab.replace(/,? ?afinidade( elemental)?/i, '') || '—' : tab))}${linha('PV', '+' + (c.pv[1] + val(h, 'VIG')))}${linha('PE', '+' + (c.pe[1] + val(h, 'PRE')))}${linha('SAN', '+' + c.san[1])}${linha('Limite de PE', n >= 99 ? 20 : n / 5)}${c.livroOP ? '' : linha('Patente sugerida', patente(n))}</div>`,
+      trilhaNova && !h.trilha && (c.trilhas || []).length ? `<h3>Escolha a trilha</h3>${cartoes(c.trilhas.map(x => ({ id: x.n, nome: x.n, sub: comFonte(x.especial || (x.autor ? 'por ' + x.autor : ''), x), desc: x.desc + ' ' + (sep(h) ? 'Nível 2' : 'NEX 10%') + ': ' + x.habs[0].n + '.' })), 'trilha', t.trilha || '')}` : '',
+      habTr ? `<div class="cri-marco"><b>Trilha ${esc(tr.n)} · ${esc(habTr.n)} (${degrau(h, habTr.nex)})</b><p>${esc(habTr.t)}</p><small>Entra sozinha na aba Habilidades.</small></div>` : '',
       pod ? `<h3>Poder de ${esc(c.nome.toLowerCase())}</h3><label class="campo"><span>Escolha do livro <small>${todosPod.length} poderes; confira o requisito</small></span><select id="nv-poder" data-w="poder" data-re><option value="">Nenhum por enquanto</option>${ops}</select></label>
-        ${pEsc ? `<div class="cri-desc"><b>${esc(pEsc.n)}</b>${pEsc.req ? `<small>Requisito: ${esc(pEsc.req)}</small>` : ''}<p>${esc(pEsc.t)}</p></div>` : ''}${t.poder === 'Transcender' ? `<label class="campo"><span>Poder paranormal</span><select id="nv-par" data-w="paranormal" data-re><option value="">Escolha…</option>${A.PODERES.map(p => `<option ${t.paranormal === p.n ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>` : ''}` : '',
+        ${pEsc ? `<div class="cri-desc"><b>${esc(pEsc.n)}</b>${pEsc.req ? `<small>Requisito: ${esc(emNivel(h, pEsc.req))}</small>` : ''}<p>${esc(pEsc.t)}</p></div>` : ''}${t.poder === 'Transcender' ? `<label class="campo"><span>Poder paranormal</span><select id="nv-par" data-w="paranormal" data-re><option value="">Escolha…</option>${A.PODERES.map(p => `<option ${t.paranormal === p.n ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select></label>` : ''}` : '',
       ritual ? `<h3>Ritual novo <small>até ${circ}º círculo</small></h3><label class="campo"><span>Ritual do livro</span><select id="nv-rit" data-w="ritual" data-re><option value="">Nenhum por enquanto</option>${ritOps}</select></label>${rEsc ? `<div class="cri-desc"><b>${esc(rEsc.n)}</b><small>${esc(rEsc.ficha)}</small><p>${esc(rEsc.t)}</p></div>` : ''}` : '',
       aum ? `<h3>Aumento de atributo (máx. 5)</h3>${cartoes(ATTRS.map(([a, nm]) => ({ id: a, nome: nm, sub: val(h, a) + ' → ' + Math.min(5, val(h, a) + 1) })), 'attr', t.attr || '')}` : '',
       gr ? `<h3>Grau de treinamento: ${qGrau} perícias sobem <small>${(t.graus || []).length}/${qGrau}</small></h3>${chips(tre.map(p => ({ id: p.id, nome: p.nome + ' (' + GRAUS[grau(h, p.id)] + ')' })), 'graus', t.graus || [], qGrau)}` : '',
@@ -502,11 +549,11 @@
         h.nex = n; if (t.trilha && !h.trilha) h.trilha = t.trilha;
         const trA = (c.trilhas || []).find(x => x.n === h.trilha), hb = trA && trA.habs.find(x => x.nex === n);
         if (hb) add(hb.n + ' (' + trA.n + ')', hb.t);
-        if (pEsc) add(pEsc.n, (pEsc.req ? 'Requisito: ' + pEsc.req + '. ' : '') + pEsc.t);
-        if (vEsc) add(vEsc.n, (vEsc.req ? 'Requisito: ' + vEsc.req + '. ' : '') + vEsc.t);
+        if (pEsc) add(pEsc.n, (pEsc.req ? 'Requisito: ' + emNivel(h, pEsc.req) + '. ' : '') + pEsc.t);
+        if (vEsc) add(vEsc.n, (vEsc.req ? 'Requisito: ' + emNivel(h, vEsc.req) + '. ' : '') + vEsc.t);
         if (pEsc && pEsc.n === 'Transcender') h.sanExtra = (h.sanExtra | 0) - c.san[1];
         if (t.paranormal && t.poder === 'Transcender') { const pp = A.PODERES.find(p => p.n === t.paranormal); if (pp) add(pp.n + ' (' + pp.el + ')', pp.t + (pp.afin ? ' Afinidade: ' + pp.afin : '')); }
-        if (rEsc) h.rituais = (h.rituais || []).concat({ nome: rEsc.n, el: rEsc.el.join('/'), circulo: rEsc.c, custo: A.CUSTO_CIRCULO[rEsc.c], ficha: rEsc.ficha, desc: rEsc.t });
+        if (rEsc) h.rituais = (h.rituais || []).concat({ nome: rEsc.n, el: rEsc.el.join('/'), circulo: rEsc.c, custo: A.CUSTO_CIRCULO[rEsc.c], ficha: rEsc.ficha, desc: rEsc.t }), ganhoRitual(h, rEsc.c);
         if (aum) h.attrs[t.attr] = Math.min(5, val(h, t.attr) + 1);
         if (gr) (t.graus || []).forEach(id => { h.pericias[id] = Math.min(4, grau(h, id) + 1); });
         if (chave && chaveId) h.pericias[chaveId] = Math.min(4, grau(h, chaveId) + 1);
@@ -520,19 +567,19 @@
     const c = cls(h);
     if (!c) return { nivel: 0, inicio: ['Escolha a classe na ficha para ver a tabela.'], tabela: null };
     const mund = d.mund, chaves = mund ? Array.from({ length: c.maxNivel || 10 }, (_, i) => i + 1) : A.NEXES;
-    const linhas = chaves.map((n, i) => ({ n: i + 1, cels: [mund ? rotNivel(c, n) : n + '%', esc(c.tabela[n] || '—'), mund ? '' : c.livroOP ? (n >= 99 ? 20 : n / 5) : patente(n)] }));
+    const linhas = chaves.map((n, i) => ({ n: i + 1, cels: [mund ? rotNivel(c, n) : sep(h) ? 'Nível ' + (i + 1) : n + '%', esc(c.tabela[n] || '—'), mund ? '' : c.livroOP ? (n >= 99 ? 20 : n / 5) : patente(n)] }));
     return {
       nivel: mund ? d.n : nexIdx(h),
       inicio: [
         `<b>Atributos:</b> AGI, FOR, INT, PRE e VIG começam em 1, com <b>${c.ptsBase || 4} pontos</b>; um pode ir a 0 para +1 ponto; máximo 3.`,
-        `<b>${esc(c.nome)}:</b> PV ${c.pv[0]}+VIG (+${c.pv[1]}${c.semAttr ? '' : '+VIG'} por ${mund ? (c.nomeNivel || 'nível').toLowerCase() : 'NEX'}), PE ${c.pe[0]}+PRE (+${c.pe[1]}${c.semAttr ? '' : '+PRE'}), SAN ${c.san[0]} (+${c.san[1]}).`,
+        `<b>${esc(c.nome)}:</b> PV ${c.pv[0]}+VIG (+${c.pv[1]}${c.semAttr ? '' : '+VIG'} por ${mund ? (c.nomeNivel || 'nível').toLowerCase() : sep(h) ? 'nível' : 'NEX'}), PE ${c.pe[0]}+PRE (+${c.pe[1]}${c.semAttr ? '' : '+PRE'}), SAN ${c.san[0]} (+${c.san[1]}).`,
         `<b>Perícias:</b> ${esc(c.pericias)}, mais as 2 da origem. <b>Proficiências:</b> ${esc(c.profs)}.`,
         origem(h) ? `<b>Origem ${esc(origem(h).n)} · ${esc(origem(h).poder)}:</b> ${esc(origem(h).t)}` : '<b>Origem:</b> escolha na ficha.',
-        `<b>Defesa</b> 10 + AGI + proteção. <b>Limite de PE por turno</b> ${c.semAttr ? '1' : mund ? 'nível ÷ 2' : 'NEX ÷ 5'}. <b>DT de ritual</b> 10 + limite + PRE.`,
+        `<b>Defesa</b> 10 + AGI + proteção. <b>Limite de PE por turno</b> ${c.semAttr ? '1' : mund ? 'nível ÷ 2' : sep(h) ? 'igual ao nível' : 'NEX ÷ 5'}. <b>DT de ritual</b> 10 + limite + PRE.`,
       ],
-      tabela: { colunas: [mund ? 'Passo' : 'Passo', mund ? 'Nível' : 'NEX', 'Habilidades', mund ? '' : c.livroOP ? 'Limite de PE' : 'Patente'].filter(Boolean), linhas: linhas.map(l => ({ n: l.n, cels: l.cels.filter((x, k) => !mund || k < 2) })) },
-      botao: c.semAttr ? (d.n >= 5 ? 'Entrar na Ordem' : 'Subir para o ' + (d.n + 1) + 'º estágio') : mund ? 'Subir para o nível ' + (d.n + 1) : proxNex(h.nex) ? 'Subir para NEX ' + proxNex(h.nex) + '%' : '',
-      nota: (c.livroOP ? 'Tabela do Livro de Regras.' : c.semAttr ? 'Tabela do Sobrevivendo ao Horror.' : 'Tabela do suplemento Achromatopsia.') + ' Para subir, use o botão: ele mostra o poder, a trilha, o atributo e o grau de cada NEX e aplica na ficha.',
+      tabela: { colunas: ['Passo', mund || sep(h) ? 'Nível' : 'NEX', 'Habilidades', mund ? '' : c.livroOP ? 'Limite de PE' : 'Patente'].filter(Boolean), linhas: linhas.map(l => ({ n: l.n, cels: l.cels.filter((x, k) => !mund || k < 2) })) },
+      botao: c.semAttr ? (d.n >= 5 ? 'Entrar na Ordem' : 'Subir para o ' + (d.n + 1) + 'º estágio') : mund ? 'Subir para o nível ' + (d.n + 1) : proxNex(h.nex) ? 'Subir para ' + degrau(h, proxNex(h.nex)) : '',
+      nota: (c.livroOP ? 'Tabela do Livro de Regras.' : c.semAttr ? 'Tabela do Sobrevivendo ao Horror.' : 'Tabela do suplemento Achromatopsia.') + ' Para subir, use o botão: ele mostra o poder, a trilha, o atributo e o grau de cada ' + (sep(h) ? 'nível' : 'NEX') + ' e aplica na ficha.',
     };
   }
 
@@ -684,6 +731,9 @@
       if (campo === 'nivel') o.nivel = Math.max(1, Math.min((A.classe(o.classe) || {}).maxNivel || 10, o.nivel | 0));
       if (campo === 'nex') o.nex = A.NEXES.includes(o.nex | 0) ? o.nex | 0 : 5;
       if (campo === 'origem' && o.prog == null) o.prog = 'Acr';
+      if (campo === 'expo') o.expo = expo(o);
+      // Ficha que já tinha NEX: a exposição começa no valor atual, para nada se perder.
+      if (campo === 'modoNex' && sep(o) && o.expo == null && !o._cri) o.expo = (o.nex | 0) > 5 ? o.nex | 0 : 0;
       if (campo === 'pp') o.pp = Math.max(0, o.pp | 0);
       if (campo === 'prog' && o._cri) o._cri = { fixas: [], livres: [] };
       if (campo === 'classe') { if (A.classe(o.classe) && A.classe(o.classe).maxNivel) o.nivel = Math.min(A.classe(o.classe).maxNivel, o.nivel | 0 || 1); o.trilha = ''; if (o._cri) o._cri = { fixas: [], livres: [] }; }
